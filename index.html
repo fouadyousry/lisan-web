@@ -1758,6 +1758,7 @@ window.onVoiceResult = function (text, err) { Voice.deliver(text, err); };
 const AI = {
   flag: true,                      // اقفلها بـ false تقفل الشات خالص
   model: 'gemini-3.5-flash-lite',  // فري تير: ~15 طلب/دقيقة و500/يوم للمشروع
+  models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'],
   perUserDailyLocal: 3,            // من غير مفتاح: ردود محفوظة جوه التطبيق
   perUserDailyKey: 60,             // بمفتاح المستخدم نفسه: سقف أمان بس مش حد مزعج
   get perUserDaily() { return this.key() ? this.perUserDailyKey : this.perUserDailyLocal; },
@@ -1781,13 +1782,33 @@ const AI = {
   left() { return Math.max(0, this.perUserDaily - this.usage().count); }
 };
 
-const AI_SYSTEM = [
-  'أنت مدرّس إنجليزي مصري بيشرح للمصريين.',
-  'اتكلم بالمصري البسيط، جمل قصيرة، من غير كلام فلسفي.',
-  'لما تشرح قاعدة: اشرح في سطرين، وبعدها مثالين إنجليزي + معناها بالمصري.',
-  'لما تصحّح جملة: اكتب الصح الأول، وبعدها غلطة واحدة بس وليه.',
-  'ماتكتبش أكتر من 120 كلمة.'
-].join(' ');
+function aiCourse() {
+  try { return (DATA && DATA.course) || {}; } catch (e) { return {}; }
+}
+/* «بالألماني» مش «بالالألماني» */
+function aiBi(adj) {
+  const a = String(adj || '');
+  return a.charAt(0) === 'ا' && a.charAt(1) === 'ل' ? 'ب' + a : 'بال' + a;
+}
+function aiLangName() {
+  const c = aiCourse();
+  return c.name_ar || 'إنجليزي';
+}
+function aiLangAdj() {
+  const c = aiCourse();
+  return c.adj_ar || c.name_ar || 'إنجليزي';
+}
+function aiSystem() {
+  const nm = aiLangName(), adj = aiLangAdj();
+  return [
+    'أنت مدرّس ' + nm + ' مصري بيشرح للمصريين.',
+    'اتكلم بالمصري البسيط، جمل قصيرة، من غير كلام فلسفي.',
+    'لما تشرح قاعدة: اشرح في سطرين، وبعدها مثالين ' + aiBi(adj) + ' + معناها بالمصري.',
+    'لما تصحّح جملة: اكتب الصح الأول، وبعدها غلطة واحدة بس وليه.',
+    'ماتكتبش أكتر من 120 كلمة.'
+  ].join(' ');
+}
+const AI_SYSTEM = aiSystem();
 
 const GRAMMAR_NOTES = {
   'a/an': 'a قبل الكلمات اللي بتبدأ بصوت ساكن (a book)، وan قبل الصوت المتحرك (an apple). وبنستخدم the لما الحاجة معروفة للطرفين.',
@@ -1893,28 +1914,42 @@ function findItem(id) {
   return null;
 }
 
+
+/* نداء واحد بيجرّب الموديل الأساسي وبعده البدائل لو الاسم مش موجود (404) */
+async function aiCall(body) {
+  const list = [AI.model].concat(AI.models.filter(m => m !== AI.model));
+  let lastErr = null;
+  for (const m of list) {
+    let res;
+    try {
+      res = await fetch(AI.endpoint + m + ':generateContent?key=' + encodeURIComponent(AI.key()), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+    } catch (e) { throw new Error('مشكلة شبكة: ' + e.message); }
+    if (res.ok) {
+      const data = await res.json();
+      const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      AI.model = m;
+      return parts.map(p => p.text || '').join('\n').trim();
+    }
+    const err = await res.text();
+    lastErr = 'فشل الاتصال (' + res.status + '). ' + err.slice(0, 120);
+    if (res.status !== 404) break;   // 404 = اسم موديل مش موجود → جرّب اللي بعده
+  }
+  throw new Error(lastErr || 'فشل الاتصال');
+}
+
 async function aiAsk(text) {
   if (!AI.flag) throw new Error('الميزة مقفولة');
   if (!AI.key()) return { local: true, text: aiLocalAnswer(text) };
   if (AI.left() <= 0) throw new Error('خلّصت حدك اليومي (' + AI.perUserDaily + ' رسايل). نرجع بكرة.');
   const body = {
-    systemInstruction: { parts: [{ text: AI_SYSTEM }] },
+    systemInstruction: { parts: [{ text: aiSystem() }] },
     contents: [{ role: 'user', parts: [{ text: text }] }],
     generationConfig: { temperature: 0.6, maxOutputTokens: 300 }
   };
-  const res = await fetch(AI.endpoint + AI.model + ':generateContent?key=' + encodeURIComponent(AI.key()), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error('فشل الاتصال (' + res.status + '). ' + err.slice(0, 120));
-  }
-  const data = await res.json();
+  const out = await aiCall(body);
   AI.bumpUsage();
-  const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-  const out = parts.map(p => p.text || '').join('\n').trim();
   return { local: false, text: out || 'مفيش رد من الموديل.' };
 }
 
@@ -1928,22 +1963,13 @@ async function aiTest() {
     generationConfig: { temperature: 0, maxOutputTokens: 8 }
   };
   try {
-    const res = await fetch(AI.endpoint + AI.model + ':generateContent?key=' + encodeURIComponent(k), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    if (!res.ok) {
-      const t = await res.text();
-      let hint = '';
-      if (res.status === 400 || res.status === 403) hint = ' — المفتاح مش صح أو مش مفعّل أو الـAPI مش مسموح.';
-      else if (res.status === 404) hint = ' — اسم الموديل (' + AI.model + ') مش موجود في حسابك.';
-      else if (res.status === 429) hint = ' — خلّصت الحد المجاني دلوقتي، جرّب بعد شوية.';
-      return { ok: false, msg: 'فشل (' + res.status + ')' + hint + ' ' + t.slice(0, 80) };
-    }
-    return { ok: true, msg: 'المفتاح شغال ✓ — ' + AI.model };
+    const out = await aiCall(body);
+    return { ok: true, msg: 'المفتاح شغال ✓ — ' + AI.model + (out ? ' · ' + out.slice(0, 20) : '') };
   } catch (e) {
-    return { ok: false, msg: 'مشكلة شبكة: ' + e.message };
+    let hint = '';
+    if (/400|403/.test(e.message)) hint = ' — المفتاح مش صح أو مش مفعّل أو الـAPI مش مسموح.';
+    else if (/429/.test(e.message)) hint = ' — خلّصت الحد المجاني دلوقتي، جرّب بعد شوية.';
+    return { ok: false, msg: e.message + hint };
   }
 }
 
@@ -2082,7 +2108,11 @@ const Pron = (function () {
     const m = Math.max(String(a).length, String(b).length);
     return m ? 1 - lev(a, b) / m : 1;
   }
-  function toks(s) { return norm(s).split(' ').filter(Boolean); }
+  function toks(s) {
+    const t = norm(s);
+    if (/[\u4e00-\u9fff]/.test(t)) return t.replace(/[^\u4e00-\u9fff]/g, '').split('');
+    return t.split(' ').filter(Boolean);
+  }
   /* محاذاة كلمة بكلمة (DP): استبدال بتكلفة الاختلاف، وحذف/إضافة بتكلفة 1 */
   function align(t, s) {
     const n = t.length, m = s.length;
@@ -2115,7 +2145,8 @@ const Pron = (function () {
     const extra = [];
     for (const p of align(t, s)) {
       if (p.t === null) { extra.push(p.s); continue; }
-      const ok = p.s !== null && (p.t === p.s || p.r >= (p.t.length <= 3 ? 0.99 : 0.75));
+      const need = p.t.length <= 3 ? 0.99 : (p.t.length <= 5 ? 0.82 : 0.88);
+      const ok = p.s !== null && (p.t === p.s || p.r >= need);
       if (ok) good++;
       words.push({ w: p.t, got: p.s, ok, r: p.r });
     }
@@ -2722,10 +2753,12 @@ function renderMethod() {
 
       <div class="section-title">${esc(APP_NAME)} مش حاجات متفرقة. ده طريق واحد</div>
       <div class="card">
-        <div class="kv"><span>اللغات</span><b>إنجليزي وإسباني</b></div>
+        <div class="kv"><span>اللغات</span><b>إنجليزي · إسباني · ألماني · صيني</b></div>
         <div class="kv"><span>المستويات</span><b class="ltr">A1 → C1 (${en.levels} مستويات)</b></div>
         <div class="kv"><span>الإنجليزي</span><b>${en.items} سطر · ${en.lessons} درس · ${en.units} وحدة</b></div>
         <div class="kv"><span>الإسباني</span><b>${es.items} سطر · ${es.lessons} درس · ${es.units} وحدة</b></div>
+        <div class="kv"><span>الألماني</span><b>${(function(){try{var d=courseData('de');var it=0,ls=0;d.levels.forEach(function(l){l.units.forEach(function(u){u.lessons.forEach(function(x){ls++;it+=x.items.length;});});});return it+' سطر · '+ls+' درس';}catch(e){return '—';}})()}</b></div>
+        <div class="kv"><span>الصيني</span><b>${(function(){try{var d=courseData('zh');var it=0,ls=0;d.levels.forEach(function(l){l.units.forEach(function(u){u.lessons.forEach(function(x){ls++;it+=x.items.length;});});});return it+' سطر · '+ls+' درس';}catch(e){return '—';}})()}</b></div>
         ${sc ? `<div class="kv"><span>قسم الكلام</span><b>مايك في كل درس · ${sc} سيناريو محادثة</b></div>` : ''}
       </div>
       <div class="card" style="margin-top:12px">
@@ -3737,12 +3770,7 @@ function renderAI() {
       <div id="chat">${msgs || `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;line-height:1.9">
         اسألني عن أي قاعدة، ابعتلي جملة أصححها، أو قولّي «درّبني على ضعفي».
       </div>`}</div>
-      <div class="chips" style="margin-top:14px">
-        <button class="chip" onclick="askAI('اشرحلي الفرق بين a و an')">a / an</button>
-        <button class="chip" onclick="askAI('اشرحلي present simple')">المضارع البسيط</button>
-        <button class="chip" onclick="askAI('صحّح الجملة: I go to work yesterday')">صحّح جملة</button>
-        <button class="chip" onclick="askAI('درّبني على نقاط ضعفي')">درّبني على ضعفي</button>
-      </div>
+      <div class="chips" style="margin-top:14px">${aiChips()}</div>
     </div>
     <div class="foot">
       <div style="display:flex;gap:8px">
@@ -3753,6 +3781,25 @@ function renderAI() {
   </div>`;
   const inp = document.getElementById('aiin');
   if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') askAI(); });
+}
+
+
+/* اقتراحات المساعد بتتغيّر حسب اللغة اللي بتتعلمها */
+function aiChips() {
+  const nm = courseName();
+  let adj = nm;
+  try { adj = (DATA.course && DATA.course.adj_ar) || nm; } catch (e) {}
+  const it = (function () { try { return allItems().find(x => (x.ar || '').length > 2) || null; } catch (e) { return null; } })();
+  const chips = LANG === 'en'
+    ? [['a / an', 'اشرحلي الفرق بين a و an'], ['المضارع البسيط', 'اشرحلي present simple'],
+       ['صحّح جملة', 'صحّح الجملة: I go to work yesterday'], ['درّبني على ضعفي', 'درّبني على نقاط ضعفي']]
+    : [['اشرحلي قاعدة', 'اشرحلي قاعدة أساسية ' + aiBi(adj) + ' بمثالين'],
+       ['صحّح جملة', it ? ('صحّح الجملة: ' + it.en) : ('صحّح جملة ' + aiBi(adj))],
+       ['٥ كلمات جديدة', 'علّمني ٥ كلمات جديدة ' + aiBi(adj) + ' بمثال قصير لكل واحدة'],
+       ['درّبني على ضعفي', 'درّبني على نقاط ضعفي ' + aiBi(adj)]];
+  return chips.map(function (c) {
+    return '<button class="chip" onclick="askAI(' + JSON.stringify(c[1]).replace(/"/g, '&quot;') + ')">' + c[0] + '</button>';
+  }).join('');
 }
 
 async function askAI(text) {
@@ -4080,29 +4127,46 @@ async function doDelete() {
 }
 
 /* ---------------- المحادثة الصوتية (STT → Gemini → TTS) ---------------- */
-const VOICE = { flag: true, msgs: [], busy: false, listening: false };
+const VOICE = { flag: true, msgs: [], busy: false, listening: false, target: null };
 
 function voiceHint() {
-  if (!AI.key()) return 'مفيش مفتاح Gemini على الجهاز، فبنرد بإجابات جاهزة. حط المفتاح من شاشة المساعد الذكي عشان المحادثة تبقى كاملة.';
-  return 'باقي لك ' + AI.left() + ' رسالة النهاردة من ' + AI.perUserDaily + '.';
+  if (!AI.key()) return 'مفيش مفتاح Gemini على الجهاز، فبنرد بإجابات جاهزة. حط المفتاح من الإعدادات عشان المحادثة تبقى كاملة.';
+  return 'باقي لك ' + AI.left() + ' رسالة النهاردة من ' + AI.perUserDaily + ' · بيتكلم ' + courseName() + '.';
+}
+
+function courseName() {
+  try { return (DATA && DATA.course && DATA.course.name_ar) || 'إنجليزي'; } catch (e) { return 'إنجليزي'; }
+}
+
+/* سطر نطق بيتحسب لما تعيد الجملة اللي المدرّس طلبها */
+function pronLine(sc) {
+  if (!sc || !sc.target) return '';
+  if (!sc.pct) return '';
+  let t = 'نطقك ' + sc.pct + '٪';
+  if (sc.focus && sc.focus.length) t += ' — ركّز على: ' + sc.focus.join('، ');
+  else t += ' — كل الكلمات واضحة 👏';
+  return t;
 }
 
 function renderVoice() {
   RERENDER = renderVoice;
   const bubbles = VOICE.msgs.length ? VOICE.msgs.map(m =>
     `<div class="vbubble ${m.role}">${fmt(m.text)}</div>`).join('')
-    : `<div class="vbubble ai">أهلاً 👋 دوس على المايك وقول حاجة بالإنجليزي — أنا هسمعك، أرد عليك بالصوت، وأصحح أي غلط.</div>`;
+    : `<div class="vbubble ai">أهلاً 👋 دوس على المايك وقول حاجة بال${courseName()} — أنا هسمعك، أرد عليك بالصوت، وأصحح الغلط وأقيّم نطقك.</div>`;
   app.innerHTML = `
   <div class="screen lesson">
     <div class="topbar">
       <div class="close" onclick="renderUnits()">✕</div>
-      <div style="flex:1;font-weight:800">محادثة صوتية 🎙️</div>
+      <div style="flex:1;font-weight:800">محادثة صوتية 🎙️ <span style="font-size:12px;color:var(--muted)">${courseName()}</span></div>
       <span class="pill" style="background:var(--track);color:var(--muted);border-color:var(--line)">
         ${Voice.available() ? 'المايك جاهز' : 'المايك مش متاح'}
       </span>
     </div>
     <div class="body" style="flex:1;padding-top:8px">
       <div class="vchat">${bubbles}${VOICE.busy ? '<div class="vbubble ai">…</div>' : ''}</div>
+      ${VOICE.target ? `<button class="btn ghost small" style="width:auto;margin:6px auto 0" onclick="Voice.reply(VOICE.target)">🔊 اسمع الجملة تاني</button>` : ''}
+      <div class="chips" style="margin-top:10px">${voiceScenarios().map(x =>
+        `<button class="chip" onclick="voiceStart('${esc(x)}')">${esc(x)}</button>`).join('')}</div>
       <div class="vhint">${voiceHint()}</div>
     </div>
     <div class="foot">
@@ -4137,32 +4201,105 @@ function voiceTap() {
   if (!ok) { VOICE.listening = false; renderVoice(); toast('مش عارف أفتح المايك'); }
 }
 
+
+/* مواقف جاهزة للتمرين — بتفتح محادثة على طول من غير ما تحتار تقول إيه */
+function voiceScenarios() {
+  const byLang = {
+    en: ['عرّفني بنفسك', 'اطلب قهوة', 'اسأل عن الطريق'],
+    es: ['عرّفني بنفسك', 'اطلب في مطعم', 'احجز أوضة'],
+    de: ['عرّفني بنفسك', 'اطلب في فرن', 'اسأل عن القطر'],
+    zh: ['عرّفني بنفسك', 'اطلب أكل', 'اسأل عن المترو']
+  };
+  return byLang[LANG] || byLang.en;
+}
+
+async function voiceStart(label) {
+  if (VOICE.busy) return toast('استنى الرد الأول');
+  VOICE.busy = true;
+  VOICE.msgs.push({ role: 'user', text: 'عايز نتمرن على: ' + label });
+  renderVoice();
+  const nm = courseName();
+  let adj = nm; try { adj = (DATA.course && DATA.course.adj_ar) || nm; } catch (e) {}
+  if (!AI.key()) {
+    const it = allItems().find(x => (x.ar || '').length > 3) || null;
+    VOICE.msgs.push({ role: 'ai', text: 'من غير مفتاح Gemini مش هقدر أفتح محادثة كاملة. حط المفتاح من الإعدادات، وفي الوقت ده تعال نتمرن: قول «' + (it ? it.en : '') + '»' + (it ? ' — يعني ' + it.ar : '') });
+    if (it) VOICE.target = it.en;
+    VOICE.busy = false; renderVoice();
+    if (it) Voice.reply(it.en);
+    return;
+  }
+  const prompt = 'المستخدم مصري بيتعلم ' + nm + ' وعايز يتمرن على الموقف ده: "' + label + '".\n'
+    + 'ابدأ إنت المحادثة بسطر واحد قصير ' + aiBi(adj) + ' (سؤال أو جملة افتتاحية طبيعية).\n'
+    + 'وتحته سطر بالمصري معناه إيه.\n'
+    + 'وفي آخر سطر اكتب بالظبط: قول: <جملة واحدة قصيرة ' + aiBi(adj) + '> يردّ بيها.\n'
+    + 'ماتكتبش أكتر من ٣ سطور.';
+  try {
+    const res = await aiAsk(prompt);
+    voiceTakeReply(res.text || '');
+  } catch (e) {
+    VOICE.msgs.push({ role: 'ai', text: 'معلش: ' + e.message });
+    VOICE.busy = false; renderVoice();
+  }
+}
+
+/* بيقرا رد المدرّس، بيطلّع منه الجملة المطلوب إعادتها، وبينطقها */
+function voiceTakeReply(text) {
+  let spoken = '';
+  const m = String(text).match(/قول:\s*(.+)$/m);
+  if (m) {
+    spoken = m[1].trim().replace(/^["«]|["»]$/g, '');
+    if (spoken.length > 2 && spoken.length < 140) VOICE.target = spoken;
+  }
+  VOICE.msgs.push({ role: 'ai', text: text });
+  VOICE.busy = false;
+  renderVoice();
+  Voice.reply(spoken || text);
+}
+
 async function voiceRespond(text) {
   VOICE.busy = true;
+  // لو كان في جملة مطلوب إعادتها، قيّم نطقها قبل أي حاجة
+  const target = VOICE.target;
+  VOICE.target = null;
+  if (target) {
+    const sc = Pron.score(target, text);
+    const line = pronLine(sc);
+    if (line) VOICE.msgs.push({ role: 'ai', text: line });
+  }
   renderVoice();
-  // من غير مفتاح Gemini: بنصحح محلياً على الجملة نفسها (مش على نص الطلب)
+  const nm = courseName();
+  const adj = (function () { try { return (DATA.course && DATA.course.adj_ar) || nm; } catch (e) { return nm; } })();
+
+  // من غير مفتاح Gemini
   if (!AI.key()) {
-    const c = localCorrect(text) || { fixed: null, note: '' };
     const lines = [];
-    if (c.fixed) lines.push('الصح: ' + c.fixed);
-    if (c.note) lines.push(c.note);
-    lines.push('اسمعها تاني وكرّرها بصوتك.');
+    if (LANG === 'en') {
+      const c = localCorrect(text) || { fixed: null, note: '' };
+      if (c.fixed) lines.push('الصح: ' + c.fixed);
+      if (c.note) lines.push(c.note);
+    }
+    const it = allItems().find(x => (x.ar || '').length > 3) || null;
+    if (it) {
+      lines.push('من غير مفتاح مش هقدر أرد بذكاء، بس تعال نتمرن: قول «' + it.en + '» — يعني ' + it.ar);
+      VOICE.target = it.en;
+    }
+    lines.push('حط مفتاح Gemini من الإعدادات عشان المحادثة تبقى كاملة.');
     VOICE.msgs.push({ role: 'ai', text: lines.join('\n') });
     VOICE.busy = false;
     renderVoice();
-    Voice.reply(c.fixed || text);
+    Voice.reply(it ? it.en : text);
     return;
   }
-  const prompt = 'المستخدم مصري بيتعلم إنجليزي وقال بصوته: "' + text + '"\n'
-    + 'لو الكلام إنجليزي: صحّحه لو فيه غلط (اكتب الصح الأول في سطر)، وردّ بسؤال بسيط يخليه يتكلم تاني. '
-    + 'لو الكلام عربي: قوله بالإنجليزي إزاي، واطلب منه يعيدها بصوته. '
-    + 'الرد ٣ سطور كتير، بالمصري، ومن غير مقدمات.';
+
+  const prompt = 'المستخدم مصري بيتعلم ' + nm + ' وقال بصوته: "' + text + '"'
+    + (target ? '\n(كان مطلوب منه يعيد: "' + target + '")' : '') + '\n'
+    + 'لو الكلام ' + aiBi(adj) + ': صحّحه لو فيه غلط (اكتب الصح الأول في سطر)، وردّ بسؤال بسيط يخليه يتكلم تاني.\n'
+    + 'لو الكلام عربي: قوله ' + aiBi(adj) + ' إزاي، واطلب منه يعيدها بصوته.\n'
+    + 'وفي آخر سطر اكتب بالظبط: قول: <جملة واحدة قصيرة ' + aiBi(adj) + '> عشان أعيدها بصوتي.\n'
+    + 'الرد ٤ سطور كتير، بالمصري، ومن غير مقدمات.';
   try {
     const res = await aiAsk(prompt);
-    VOICE.msgs.push({ role: 'ai', text: res.text });
-    VOICE.busy = false;
-    renderVoice();
-    Voice.reply(res.text);
+    voiceTakeReply(res.text || '');
   } catch (e) {
     VOICE.msgs.push({ role: 'ai', text: 'معلش: ' + e.message });
     VOICE.busy = false;
