@@ -2056,13 +2056,19 @@ function setLang(l) {
   LANG = l;
   try { localStorage.setItem('lisan_lang_v1', l); } catch (e) {}
   DATA = courseData(l) || DATA_EN;
-  LEVEL = 'A1';
+  LEVEL = (function () {
+    try {
+      const saved = localStorage.getItem('lisan_level_v1') || 'A1';
+      const lv = (DATA.levels || []).find(x => x.code === saved && x.units && x.units.length);
+      return lv ? saved : 'A1';
+    } catch (e) { return 'A1'; }
+  })();
   applyTtsLang();
 }
 let ST = load();
 let Q = null;
 let RERENDER = null;
-let LEVEL = 'A1';
+let LEVEL = (function () { try { return localStorage.getItem('lisan_level_v1') || 'A1'; } catch (e) { return 'A1'; } })();
 
 function load() {
   try {
@@ -2698,7 +2704,7 @@ function renderLang() {
   </div>`;
   app.querySelectorAll('.lang-card').forEach(el => {
     const code = el.dataset.lang;
-    if (code !== 'en' && code !== 'es' && code !== 'zh' && code !== 'de') return;
+    if (!['en', 'es', 'de', 'zh', 'fr', 'tr'].includes(code)) return;
     el.addEventListener('click', () => {
       if (LANG !== code) setLang(code);
       renderLang();
@@ -2856,6 +2862,7 @@ function renderLevels() {
         return toast(prev ? ('خلّص ' + prev + ' الأول، أو اعمل اختبار تحديد المستوى') : 'المستوى ده لسه مقفول');
       }
       LEVEL = code;
+      try { localStorage.setItem('lisan_level_v1', code); } catch (e) {}
       renderUnits();
     });
   });
@@ -3969,6 +3976,9 @@ async function onbSignUp() {
 async function guestMode() {
   await Account.startGuest();
   ST = load(); applyTheme(); ONB.step = 0;
+  /* اللغة والمستوى اللي اختارهم في الأونبوردنج لازم يتطبّقوا على الضيف كمان */
+  setLang(ONB.lang || 'en');
+  if (ONB.level) { LEVEL = ONB.level; try { localStorage.setItem('lisan_level_v1', ONB.level); } catch (e) {} }
   toast('داخل كضيف — تقدر تعمل حساب في أي وقت');
   go('');
 }
