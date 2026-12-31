@@ -1,5 +1,5 @@
 /* كاش: بيجيب الجديد من الشبكة الأول (عشان التحديثات توصل)، وبيشتغل أوفلاين لو مفيش نت */
-const C = 'lisan-web-9';
+const C = 'lisan-web-10';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json'])).catch(() => {}));
   self.skipWaiting();
