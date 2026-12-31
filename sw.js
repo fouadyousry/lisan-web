@@ -1,7 +1,7 @@
-/* كاش بسيط: الصفحة الواحدة تتخزن أول ما تفتح، وتشتغل بعدها أوفلاين */
-const C = 'lisan-web-v1';
+/* كاش: بيجيب الجديد من الشبكة الأول (عشان التحديثات توصل)، وبيشتغل أوفلاين لو مفيش نت */
+const C = 'lisan-web-2';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json'])));
+  e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json'])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
@@ -10,6 +10,17 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const isDoc = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html');
+  if (isDoc) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(C).then(c => c.put(e.request, copy));
+        return res;
+      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       const copy = res.clone();
