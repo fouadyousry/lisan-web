@@ -11,7 +11,7 @@
 
 <script>
 /* ver.js */
-window.__VER__ = "2.3.7";
+window.__VER__ = "2.4.0";
 
 </script>
 <script>
@@ -3360,7 +3360,14 @@ function videoOpen(id) {
   /* جوه تطبيق الأندرويد الصفحة أصلها file:// وده بيخلّي يوتيوب يرفض التضمين (خطأ 153)،
      فلحد ما البيلد الجاي يفتح الويب فيو على أصل https، بنفتح يوتيوب بره هناك بس. */
   const inApk = !!(window.AndroidApp && window.AndroidApp.openExternal);
-  if (v.embed && !inApk) return go('video-' + id);
+  if (v.embed) {
+    /* جوه الأبك: مشغّل مخصوص بيفتح رابط التضمين كصفحة كاملة (يوتيوب بيرفض الإطار من file://) */
+    if (inApk) {
+      try { if (window.AndroidApp.playVideo) { window.AndroidApp.playVideo(v.embed); return; } } catch (e) {}
+      return openExt(v.url);
+    }
+    return go('video-' + id);
+  }
   return openExt(v.url);
 }
 
