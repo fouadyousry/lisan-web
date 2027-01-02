@@ -116,7 +116,7 @@ function localCorrect(input) {
   if (/\bi am agree\b/i.test(fixed)) { fixed = fixed.replace(/\bi am agree\b/i, 'I agree'); notes.push('"agree" فعل لوحده: I agree (من غير am).'); }
 
   if (!notes.length) {
-    return { fixed: fixed === s ? null : fixed, note: fixed === s ? 'الجملة شكلها مظبوط 👌 كمّلها أو اسألني على قاعدة معينة.' : 'الصح كده.' };
+    return { fixed: fixed === s ? null : fixed, note: fixed === s ? 'الجملة شكلها مظبوط  كمّلها أو اسألني على قاعدة معينة.' : 'الصح كده.' };
   }
   return { fixed, note: notes.slice(0, 2).join('\n') };
 }
@@ -211,7 +211,7 @@ async function aiTest() {
   };
   try {
     const out = await aiCall(body);
-    return { ok: true, msg: 'المفتاح شغال ✓ — ' + AI.model + (out ? ' · ' + out.slice(0, 20) : '') };
+    return { ok: true, msg: 'المفتاح شغال  — ' + AI.model + (out ? ' · ' + out.slice(0, 20) : '') };
   } catch (e) {
     let hint = '';
     if (/400|403/.test(e.message)) hint = ' — المفتاح مش صح أو مش مفعّل أو الـAPI مش مسموح.';

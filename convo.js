@@ -11,6 +11,8 @@
    الطبقة اللي بعدها (كلام حر مع الموديل) بتتبني فوق دي، والاتنين ليهم
    نفس الشكل: نفس الشاشة، نفس زرار المايك.
    ------------------------------------------------------------------ */
+const SC_ICO = {'☕':'food','✈':'plane','🏨':'home','🩺':'health','💼':'work','🚕':'bus'};
+function scIco(e, sz) { const k = String(e || '').replace(/[\uFE0F\u200D]/g, ''); return ico(SC_ICO[k] || 'chat', sz || 24); }
 const CONVO = { sc: null, i: 0, log: [], tries: 0, done: false, xp: 0, pron: null };
 
 const SCENARIOS = [
@@ -26,7 +28,7 @@ const SCENARIOS = [
     ]
   },
   {
-    id: 'airport', emoji: '✈️', title_ar: 'في المطار', level: 'A1',
+    id: 'airport', emoji: '️', title_ar: 'في المطار', level: 'A1',
     sub_ar: 'تسليم الشنطة واختيار الكرسي',
     turns: [
       { ai: 'Good morning. Passport, please.', want: ['here you are', 'here it is', 'here is my passport'], say: 'Here you are.', tip_ar: 'Here you are = اتفضل. هي الجملة اللي بتتقال وإنت بتسلّم حاجة.' },
@@ -161,7 +163,7 @@ function renderConvo() {
   const cards = convoAll().map(s => `
     <div class="card" style="margin-bottom:12px;cursor:pointer" onclick="convoStart('${s.id}')">
       <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:46px;height:46px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:22px">${s.emoji}</div>
+        <div style="width:46px;height:46px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:22px">${scIco(s.emoji)}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:800;font-size:15px">${s.title_ar}</div>
           <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px">${s.sub_ar}</div>
@@ -235,7 +237,7 @@ function convoRenderRun() {
   <div class="screen">
     <div class="hdr">
       <div class="hdr-row">
-        <div><h1>${sc.emoji} ${sc.title_ar}</h1><p>خطوة ${CONVO.i + 1} من ${sc.turns.length}</p></div>
+        <div><h1>${scIco(sc.emoji,18)} ${sc.title_ar}</h1><p>خطوة ${CONVO.i + 1} من ${sc.turns.length}</p></div>
         <div style="display:flex;gap:8px;align-items:center"><span class="pill" onclick="convoQuit()">خروج</span></div>
       </div>
     </div>
@@ -361,12 +363,12 @@ function convoRenderDone() {
   app.innerHTML = `
   <div class="screen">
     <div class="body" style="text-align:center;padding-top:34px">
-      <div style="font-size:52px">🎉</div>
+      <div style="font-size:52px"></div>
       <h1 style="font-size:22px;margin:10px 0 6px">خلصت السيناريو</h1>
       <p style="color:var(--muted);font-size:14px;line-height:1.9">${sc.title_ar} — ${sc.turns.length} خطوات، وخدت ${CONVO.xp || 5} XP.</p>
       <div class="card" style="margin-top:18px;text-align:right">
         <div class="kv"><span>النقاط</span><b class="ltr">+${CONVO.xp || 5}</b></div>
-        <div class="kv" style="border:0"><span>الستريك</span><b class="ltr">${ST.streak || 0} 🔥</b></div>
+        <div class="kv" style="border:0"><span>الستريك</span><b class="ltr">${ST.streak || 0} </b></div>
       </div>
       <button class="btn" style="margin-top:18px" onclick="CONVO.sc=null;CONVO.done=false;go('convo')">سيناريو تاني</button>
       <button class="btn ghost" style="margin-top:10px" onclick="go('')">الرئيسية</button>

@@ -68,7 +68,7 @@ const Notify = (function () {
     const b = bridge();
     if (b) { try { b.test(); return true; } catch (e) {} }
     if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-      try { new Notification('إشعار تجريبي 🔔', { body: 'كده التذكير شغال — هنبعتلك كل يوم في الوقت اللي تختاره.' }); return true; } catch (e) {}
+      try { new Notification('إشعار تجريبي ', { body: 'كده التذكير شغال — هنبعتلك كل يوم في الوقت اللي تختاره.' }); return true; } catch (e) {}
     }
     return false;
   }

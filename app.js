@@ -32,7 +32,7 @@ function courseData(l) {
   return DATA_EN;
 }
 function courseName() { return (DATA && DATA.course && DATA.course.name_ar) || 'إنجليزي'; }
-function courseFlag() { return (DATA && DATA.course && DATA.course.flag) || '🇬🇧'; }
+function courseFlag() { return LANG || 'en'; }
 function courseAdj() { return (DATA && DATA.course && DATA.course.adj_ar) || 'الإنجليزي'; }
 function uKey(code) { return (LANG && LANG !== 'en') ? LANG + ':' + code : code; }
 /* مدى المستويات المتاح فعلًا للغة: الإنجليزية والإسبانية A1→C1، والباقي A1 لحد ما يكمل */
@@ -98,8 +98,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 
 
 /* الكلمات اللاتينية جوه جملة عربية بتلبّك ترتيب العلامات، فبنعزلها كوحدة لوحدها */
+function decodeEnt(t) { return String(t == null ? '' : t).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
 function rtlSafe(text) {
-  return esc(text || '').replace(/([A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’\-]*(?:\s+[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’\-]*)*)/g, '<bdi>$1</bdi>');
+  return esc(decodeEnt(text)).replace(/([A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’\-]*(?:\s+[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’\-]*)*)/g, '<bdi>$1</bdi>');
 }
 /* بتحوّل **النص** لخط عريض بعد الـescape، عشان ردود الموديل فيها markdown */
 function fmt(s) { return esc(s).replace(/\*\*([^*\n]{1,90})\*\*/g, '<b>$1</b>'); }
@@ -375,10 +376,23 @@ function applyTheme() {
 function isDark() { return document.documentElement.dataset.theme === 'dark'; }
 function toggleTheme() {
   ST.theme = isDark() ? 'light' : 'dark';
-  save(); applyTheme(); toast(isDark() ? 'الوضع الداكن 🌙' : 'الوضع الفاتح ☀️');
+  save(); applyTheme(); toast(isDark() ? 'الوضع الداكن' : 'الوضع الفاتح');
 }
 const SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
 const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+// ==== SVG icon set (no emoji anywhere in the UI) ====
+const ICO = {"book": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z\"/><path d=\"M19 19v2H6.5\"/></svg>", "chat": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 4H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4v4l5-4h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z\"/></svg>", "work": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5h6v2M3 12h18M10 12v2h4v-2\"/></svg>", "health": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z\"/></svg>", "food": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"13\" cy=\"13\" r=\"7\"/><circle cx=\"13\" cy=\"13\" r=\"2.5\"/><path d=\"M4 3v6a2 2 0 0 0 4 0V3M6 9v12\"/></svg>", "leaf": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 4C9 4 4 9 4 15a5 5 0 0 0 5 5c6 0 11-5 11-16z\"/><path d=\"M4 20l9-9\"/></svg>", "hands": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 11l4-3 4 3 4-3 4 3\"/><path d=\"M7 11v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-5\"/><path d=\"M12 18v3\"/></svg>", "home": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>", "numbers": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3L4.5 21M14 3l-1.5 18M3 8.5h17M2.5 15.5h17\"/></svg>", "map": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3L3 6v15l6-3 6 3 6-3V3l-6 3z\"/><path d=\"M9 3v15M15 6v15\"/></svg>", "plane": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 14l20-8-8 20-2-8z\"/></svg>", "bus": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"13\" rx=\"2\"/><path d=\"M4 11h16M8 17v2M16 17v2\"/><circle cx=\"8\" cy=\"14\" r=\"1\"/><circle cx=\"16\" cy=\"14\" r=\"1\"/></svg>", "bag": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 8h14l-1 12H6z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/></svg>", "clock": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "shirt": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3l4 2 4-2 4 4-3 3v11H7V10L4 7z\"/></svg>", "weather": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"3\"/><path d=\"M8 2.5v1M8 12.5v1M2.5 8h1M12.5 8h1M4.1 4.1l.7.7M11.2 11.2l.7.7\"/><path d=\"M10 19h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.5 1.6A3 3 0 0 0 10 19z\"/></svg>", "music": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/></svg>", "repeat": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9h13a4 4 0 0 1 0 8H9\"/><path d=\"M6 6L3 9l3 3\"/><path d=\"M12 14l3 3-3 3\"/></svg>", "letters": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 18L7 6l4 12M4.5 14h5\"/><path d=\"M13 18V9h3a2.6 2.6 0 0 1 0 5.2h-3M13 14.2h3.4a2.6 2.6 0 0 1 0 3.8H13\"/></svg>", "wave": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 12V5.5a1.6 1.6 0 0 1 3.2 0V11M11.2 11V4.5a1.6 1.6 0 0 1 3.2 0V11M14.4 11V6.5a1.6 1.6 0 0 1 3.2 0V14a7 7 0 0 1-7 7h-.8a6.2 6.2 0 0 1-6.2-6.2v-2.6a1.6 1.6 0 0 1 3.2 0\"/></svg>", "ball": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7l3.6 2.6-1.4 4.3h-4.4L8.4 9.6z\"/></svg>", "target": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/></svg>", "note": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M15 3v4h4M9 12h7M9 16h5\"/></svg>", "bell": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 9a6 6 0 0 0-12 0c0 5-2 6-2 6h16s-2-1-2-6\"/><path d=\"M10.5 19a2 2 0 0 0 3 0\"/></svg>", "lock": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg>", "spk": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5h3l5-4v13l-5-4H4z\"/><path d=\"M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "play": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 4l13 8-13 8z\" fill=\"currentColor\" stroke=\"none\"/></svg>", "mic": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0\"/><path d=\"M12 18v4M8 22h8\"/></svg>", "sad": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 15.5a4.5 4.5 0 0 1 7 0\"/><circle cx=\"9\" cy=\"9.5\" r=\".9\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"9.5\" r=\".9\" fill=\"currentColor\"/></svg>", "flame": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c4 5 6 7 6 10a6 6 0 0 1-12 0c0-2 1-3.5 2.5-5C9.5 9.5 12 7 12 3z\"/></svg>"};
+const FLAGS = {"en": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" style=\"border-radius:5px;overflow:hidden\"><rect width=\"24\" height=\"24\" fill=\"#012169\"/><path d=\"M0 0l24 24M24 0L0 24\" stroke=\"#fff\" stroke-width=\"4.6\"/><path d=\"M0 0l24 24M24 0L0 24\" stroke=\"#C8102E\" stroke-width=\"2\"/><path d=\"M12 0v24M0 12h24\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M12 0v24M0 12h24\" stroke=\"#C8102E\" stroke-width=\"4\"/></svg>", "es": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" style=\"border-radius:5px;overflow:hidden\"><rect width=\"24\" height=\"24\" fill=\"#AA151B\"/><rect y=\"6\" width=\"24\" height=\"12\" fill=\"#F1BF00\"/></svg>", "de": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" style=\"border-radius:5px;overflow:hidden\"><rect width=\"24\" height=\"8\" fill=\"#111\"/><rect y=\"8\" width=\"24\" height=\"8\" fill=\"#DD0000\"/><rect y=\"16\" width=\"24\" height=\"8\" fill=\"#FFCE00\"/></svg>", "fr": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" style=\"border-radius:5px;overflow:hidden\"><rect width=\"8\" height=\"24\" fill=\"#0055A4\"/><rect x=\"8\" width=\"8\" height=\"24\" fill=\"#fff\"/><rect x=\"16\" width=\"8\" height=\"24\" fill=\"#EF4135\"/></svg>", "zh": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" style=\"border-radius:5px;overflow:hidden\"><rect width=\"24\" height=\"24\" fill=\"#DE2910\"/><path d=\"M6 4l1.3 2.9 3.1.3-2.3 2.1.7 3.1L6 11l-2.8 1.4.7-3.1L1.6 7.2l3.1-.3z\" fill=\"#FFDE00\"/></svg>", "tr": "<svg width=\"__S__\" height=\"__S__\" viewBox=\"0 0 24 24\" style=\"border-radius:5px;overflow:hidden\"><rect width=\"24\" height=\"24\" fill=\"#E30A17\"/><circle cx=\"9.5\" cy=\"12\" r=\"6\" fill=\"#fff\"/><circle cx=\"11\" cy=\"12\" r=\"4.8\" fill=\"#E30A17\"/><path d=\"M17 9l.9 2 2.1.2-1.6 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.6-1.4 2.1-.2z\" fill=\"#fff\"/></svg>"};
+function ico(n, s) { const p = ICO[n] || ICO.book; return p.split('__S__').join(String(s || 18)); }
+function flagIco(c, s) { const p = FLAGS[c] || FLAGS.en; return p.split('__S__').join(String(s || 20)); }
+const EMO_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+function stripE(s) { return typeof s === 'string' ? s.replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/"/g, '\u201D').replace(EMO_RE, '').replace(/[ \t]{2,}/g, ' ').trim() : s; }
+function sanitizeE(o) { if (Array.isArray(o)) { o.forEach(sanitizeE); return; } if (o && typeof o === 'object') { for (const k in o) { if (k === 'emoji') continue; const v = o[k]; if (typeof v === 'string') o[k] = stripE(v); else sanitizeE(v); } } }
+const UNIT_ICO = {'👨‍👩‍👧':'hands','💬':'chat','💼':'work','🩺':'health','🍽':'food','🍜':'food','🌱':'leaf','🤝':'hands','🏠':'home','🔢':'numbers','🗺':'map','✈':'plane','🚌':'bus','🛍':'bag','⏰':'clock','👕':'shirt','☀':'weather','🌤':'weather','🎸':'music','🎧':'music','🎨':'music','🔁':'repeat','🔤':'letters','👋':'wave','⚽':'ball','🎯':'target','📝':'note'};
+function unitIco(e) { const k = String(e || '').replace(/[\uFE0F\u200D]/g, ''); return ico(UNIT_ICO[k] || 'book', 22); }
 function themeBtn(cls) {
   return `<button class="${cls}" onclick="toggleTheme()" aria-label="تبديل الوضع">${isDark() ? SUN : MOON}</button>`;
 }
@@ -405,7 +419,7 @@ function notifBlock() {
   const hh = String(c.hour).padStart(2, '0'), mm = String(c.minute).padStart(2, '0');
   return `<div class="card" style="margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:12px">
-      <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px">🔔</div>
+      <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px"></div>
       <div style="flex:1">
         <div style="font-weight:800;font-size:15px">تذكير يومي</div>
         <div style="font-size:12px;color:var(--muted);font-weight:700">${Notify.label()}</div>
@@ -426,7 +440,7 @@ function notifToggle() {
   if (!c.on) {
     Notify.request();
     Notify.set(true, c.hour, c.minute);
-    toast('التذكير اتفعّل 🔔');
+    toast('التذكير اتفعّل ');
   } else {
     Notify.set(false);
     toast('التذكير اتوقف');
@@ -443,7 +457,7 @@ function notifTimeChange(v) {
 function notifTest() {
   if (!Notify.supported()) return toast('الإشعارات مش مدعومة هنا');
   Notify.request();
-  toast(Notify.test() ? 'بعتنا إشعار تجريبي 🔔' : 'فعّل إذن الإشعارات الأول');
+  toast(Notify.test() ? 'بعتنا إشعار تجريبي ' : 'فعّل إذن الإشعارات الأول');
 }
 
 /* الصوت: لو الحزمة فيها كليب للعنصر ده بنستخدمه، وإلا التوليد الآلي.
@@ -519,6 +533,8 @@ async function boot() {
   DATA_TR = await loadCourse('__CONTENT_TR__', 'content/content-tr.json');
   DATA = courseData(LANG);
   if (!DATA || !DATA.units || !DATA.units.length) { DATA = DATA_EN; LANG = 'en'; }
+  sanitizeE(DATA);
+  try { if (typeof STORIES !== 'undefined') sanitizeE(STORIES); if (typeof SCENARIOS !== 'undefined') sanitizeE(SCENARIOS); if (typeof VIDEOS !== 'undefined') sanitizeE(VIDEOS); } catch (e) {}
   if (!DATA) return showLoadError(new Error('no content'));
   applyTtsLang();
   route();
@@ -530,7 +546,7 @@ async function boot() {
 function showLoadError(e) {
   hideSplash();
   app.innerHTML = `<div class="screen"><div class="body" style="text-align:center;padding-top:60px">
-    <div style="font-size:44px">😕</div>
+    <div style="font-size:44px"></div>
     <h1 style="font-size:20px;margin:12px 0 6px">المحتوى مش بيتحمّل</h1>
     <p style="color:var(--muted);font-size:13px;line-height:1.9">اتأكد إن فيه إنترنت، وبعدين جرّب تاني.</p>
     <button class="btn" style="margin-top:16px" onclick="location.reload()">جرّب تاني</button>
@@ -638,16 +654,16 @@ function renderLang() {
   const doneLessons = units.reduce((n, u) => n + u.lessons.filter(l => done(l.id)).length, 0);
   const nu = nextUp();
   const langs = [
-    { code: 'en', flag: '🇬🇧', nm: 'إنجليزي' },
-    { code: 'es', flag: '🇪🇸', nm: 'إسباني' },
-    { code: 'de', flag: '🇩🇪', nm: 'ألماني' },
-    { code: 'zh', flag: '🇨🇳', nm: 'صيني' },
-    { code: 'fr', flag: '🇫🇷', nm: 'فرنسي' },
-    { code: 'tr', flag: '🇹🇷', nm: 'تركي' }
+    { code: 'en', flag: 'en', nm: 'إنجليزي' },
+    { code: 'es', flag: 'es', nm: 'إسباني' },
+    { code: 'de', flag: 'de', nm: 'ألماني' },
+    { code: 'zh', flag: 'zh', nm: 'صيني' },
+    { code: 'fr', flag: 'fr', nm: 'فرنسي' },
+    { code: 'tr', flag: 'tr', nm: 'تركي' }
   ];
   const seg = langs.map(l => `
       <div class="lang-card ${LANG === l.code ? 'active' : ''} ${l.soon ? 'locked' : ''}" data-lang="${l.code}">
-        <span class="f">${l.flag}</span><span class="n">${l.nm}</span>
+        <span class="f">${flagIco(l.flag)}</span><span class="n">${l.nm}</span>
         ${l.soon ? '<span class="soon-dot">قريباً</span>' : ''}
       </div>`).join('');
   app.innerHTML = `
@@ -661,7 +677,7 @@ function renderLang() {
         </div>
       </div>
       <div class="home-acts">
-        <span class="streak-chip" title="أيام ورا بعض">${ST.streak} 🔥</span>
+        <span class="streak-chip" title="أيام ورا بعض">${ST.streak} </span>
         ${avatarBtn('icon-btn solid')}
         ${themeBtn('icon-btn solid')}
       </div>
@@ -691,16 +707,16 @@ function renderLang() {
       </div>
 
       <div class="tiles">
-        <div class="tile" onclick="go('voice')"><div class="e">🎙️</div><div class="t">محادثة صوتية</div><div class="s">مدرّس ذكي بيسمعك ويصحّح نطقك</div></div>
-        ${LANG === 'en' ? `<div class="tile" onclick="go('convo')"><div class="e">🗣️</div><div class="t">اتكلم معايا</div><div class="s">سيناريو قصير بصوتك</div></div>` : ''}
-        <div class="tile" onclick="renderLevels()"><div class="e">📚</div><div class="t">الدروس</div><div class="s">${units.length} وحدة · ${totalLessons} درس</div></div>
-        <div class="tile" onclick="renderDaily()"><div class="e">🎯</div><div class="t">تمارين النهاردة</div><div class="s">${DAILY_KEYS.filter(dailyDone).length}/${DAILY_KEYS.length} خلصوا</div></div>
-        <div class="tile" onclick="renderStories()"><div class="e">📖</div><div class="t">قصص قصيرة</div><div class="s">${storiesAll().length} قصة بصوت وترجمة</div></div>
-        <div class="tile" onclick="renderVideos()"><div class="e">📺</div><div class="t">فيديو</div><div class="s">${videosAll().length} قناة حسب مستواك</div></div>
-        <div class="tile" onclick="renderPlacement()"><div class="e">🧭</div><div class="t">اختبر مستواك</div><div class="s">خمستاشر سؤال</div></div>
+        <div class="tile" onclick="go('voice')"><div class="e"></div><div class="t">محادثة صوتية</div><div class="s">مدرّس ذكي بيسمعك ويصحّح نطقك</div></div>
+        ${LANG === 'en' ? `<div class="tile" onclick="go('convo')"><div class="e"></div><div class="t">اتكلم معايا</div><div class="s">سيناريو قصير بصوتك</div></div>` : ''}
+        <div class="tile" onclick="renderLevels()"><div class="e"></div><div class="t">الدروس</div><div class="s">${units.length} وحدة · ${totalLessons} درس</div></div>
+        <div class="tile" onclick="renderDaily()"><div class="e"></div><div class="t">تمارين النهاردة</div><div class="s">${DAILY_KEYS.filter(dailyDone).length}/${DAILY_KEYS.length} خلصوا</div></div>
+        <div class="tile" onclick="renderStories()"><div class="e"></div><div class="t">قصص قصيرة</div><div class="s">${storiesAll().length} قصة بصوت وترجمة</div></div>
+        <div class="tile" onclick="renderVideos()"><div class="e"></div><div class="t">فيديو</div><div class="s">${videosAll().length} قناة حسب مستواك</div></div>
+        <div class="tile" onclick="renderPlacement()"><div class="e"></div><div class="t">اختبر مستواك</div><div class="s">خمستاشر سؤال</div></div>
       </div>
 
-      ${!Notify.cfg().on ? `<button class="btn ghost small" style="margin-top:14px" onclick="notifToggle()">🔔 فعّل تذكير يومي</button>` : ''}
+      ${!Notify.cfg().on ? `<button class="btn ghost small" style="margin-top:14px" onclick="notifToggle()"> فعّل تذكير يومي</button>` : ''}
       <p class="home-foot">${allItems().length} كلمة وجملة · ${(DATA.levels || []).map(l => l.code).join(' · ')}</p>
     </div>
   </div>`;
@@ -817,13 +833,13 @@ function renderLevels() {
     const nItems = units.reduce((n, u) => n + u.lessons.reduce((m, l) => m + l.items.length, 0), 0);
     return `
       <div class="level-card ${unlocked ? '' : 'locked'}" data-level="${lv.code}">
-        <div class="level-badge ${unlocked ? '' : 'lock'}">${unlocked ? lv.code : '🔒'}</div>
+        <div class="level-badge ${unlocked ? '' : 'lock'}">${unlocked ? lv.code : ''}</div>
         <div class="level-meta">
           <div class="t">${lv.title}</div>
           <div class="s">${avail ? lv.sub : 'هيتفتح في تحديث جاي'}</div>
           ${avail ? `<div class="lm" style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px">${units.length} وحدة · ${lessons.length} درس · ${nItems} كلمة</div>` : ''}
           ${unlocked && dn > 0 ? `<div class="bar"><i style="width:${p}%"></i></div>` : ''}
-          ${unlocked ? `<button class="btn ghost small" style="width:auto;margin-top:8px;padding:0 12px;font-size:12px" onclick="event.stopPropagation();renderExamStart('${lv.code}')">${examPassed(lv.code) ? '🎓 شهادتك · ' + ST.certs[lv.code].score + '%' : 'امتحان ' + lv.code}</button>` : ''}
+          ${unlocked ? `<button class="btn ghost small" style="width:auto;margin-top:8px;padding:0 12px;font-size:12px" onclick="event.stopPropagation();renderExamStart('${lv.code}')">${examPassed(lv.code) ? ' شهادتك · ' + ST.certs[lv.code].score + '%' : 'امتحان ' + lv.code}</button>` : ''}
         </div>
         <div class="chev">${unlocked ? ARROW_FWD : ''}</div>
       </div>`;
@@ -831,16 +847,16 @@ function renderLevels() {
 
   app.innerHTML = `
   <div class="screen">
-    ${hdrBar(courseName() + ' ' + courseFlag(), 'كل مستوى بيفتح اللي بعده', 'renderLang()',
+    ${hdrBar(courseName() + ' ' + flagIco(courseFlag(), 18), 'كل مستوى بيفتح اللي بعده', 'renderLang()',
       `<span class="pill ltr"><b data-count="${ST.xp}" style="font-weight:800">${ST.xp}</b> XP</span>${avatarBtn('icon-btn')}`)}
     <div class="body">
       <div class="promo">
-        <div class="promo-ic">🧭</div>
+        <div class="promo-ic"></div>
         <div class="promo-tx"><b>مش عارف تبدأ منين؟</b><span>١٥ سؤال · دقيقتين</span></div>
         <button class="btn small" onclick="renderPlacement()">اختبرني</button>
       </div>
       <div class="promo">
-        <div class="promo-ic">🧠</div>
+        <div class="promo-ic"></div>
         <div class="promo-tx"><b>إزاي ${esc(APP_NAME)} بيعلّمك؟</b><span>اسمع · ركّب · قول · قارن</span></div>
         <button class="btn ghost small" onclick="go('method')">الطريقة</button>
       </div>
@@ -883,7 +899,7 @@ function renderUnits() {
     return `
       <div class="card" style="margin-bottom:12px;${unlocked ? '' : 'opacity:.62'}">
         <div class="unit-head">
-          <div class="e">${u.emoji}</div>
+          <div class="e">${unitIco(u.emoji)}</div>
           <div class="t">${esc(u.title_ar)}</div>
           <div style="margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--muted)">${d}/${u.lessons.length}</div>
         </div>
@@ -891,7 +907,7 @@ function renderUnits() {
           const isDone = done(l.id);
           const lUnlocked = unlocked && (j === 0 || done(u.lessons[j - 1].id));
           return `<div class="lesson-row ${lUnlocked ? '' : 'locked'}" data-unit="${u.id}" data-lesson="${l.id}">
-            <div class="lesson-num ${isDone ? 'done' : (lUnlocked ? '' : 'lock')}">${isDone ? '✓' : (lUnlocked ? j + 1 : '🔒')}</div>
+            <div class="lesson-num ${isDone ? 'done' : (lUnlocked ? '' : 'lock')}">${isDone ? '' : (lUnlocked ? j + 1 : '')}</div>
             <div>
               <div class="lt">${esc(l.title_ar)}</div>
               <div class="lm">${l.items.length} كلمة${isDone ? ' · ' + scoreOf(l.id) + '%' : ''}</div>
@@ -900,7 +916,7 @@ function renderUnits() {
           </div>`;
         }).join('')}
         <div class="lesson-row test ${allDone ? '' : 'locked'}" data-test="${u.id}">
-          <div class="lesson-num ${tDone ? 'done' : (allDone ? '' : 'lock')}" style="background:${tDone ? 'var(--ok)' : (allDone ? 'var(--teal-soft)' : 'var(--track)')};color:${tDone ? '#fff' : 'var(--teal)'}">${tDone ? '✓' : (allDone ? '📝' : '🔒')}</div>
+          <div class="lesson-num ${tDone ? 'done' : (allDone ? '' : 'lock')}" style="background:${tDone ? 'var(--ok)' : (allDone ? 'var(--teal-soft)' : 'var(--track)')};color:${tDone ? '#fff' : 'var(--teal)'}">${tDone ? '' : (allDone ? '' : '')}</div>
           <div>
             <div class="lt">امتحان الوحدة</div>
             <div class="lm">${allDone ? (tDone ? 'عدّيت · ' + scoreOf(testId(u.id)) + '%' : '10 أسئلة · لازم 70%') : 'خلّص دروس الوحدة الأول'}</div>
@@ -916,7 +932,7 @@ function renderUnits() {
       `<span class="pill ltr"><b data-count="${ST.xp}" style="font-weight:800">${ST.xp}</b> XP</span>`)}
     <div class="body">
       <div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:12px">
-        <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px">🔁</div>
+        <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px"></div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">مراجعة النهاردة</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">${dueItems(999).length} كلمة مستحقة · تكرار متباعد SM-2</div>
@@ -924,7 +940,7 @@ function renderUnits() {
         <button class="btn small" style="width:auto" onclick="startReview()">ابدأ</button>
       </div>
       ${errorItems(99).length ? `<div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;background:var(--warn-bg);border-color:var(--warn-line)">
-        <div style="width:44px;height:44px;border-radius:14px;background:var(--bad-soft);display:grid;place-items:center;font-size:20px">🎯</div>
+        <div style="width:44px;height:44px;border-radius:14px;background:var(--bad-soft);display:grid;place-items:center;font-size:20px"></div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">أخطائي</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">${errorItems(99).length} عنصر محتاج تدريب مركّز</div>
@@ -1007,7 +1023,7 @@ function renderLessonIntro() {
   app.innerHTML = `
   <div class="screen lesson intro">
     <div class="topbar">
-      <div class="close" onclick="renderUnits()">✕</div>
+      <div class="close" onclick="renderUnits()">${ico('x', 18)}</div>
       <div class="qbar"><i style="width:0%"></i></div>
       <div class="qcount ltr">${items.length} عنصر</div>
     </div>
@@ -1021,7 +1037,7 @@ function renderLessonIntro() {
         <div class="intro-badge">هتتعلم</div>
         <div class="word-chips">${items.slice(0, 8).map(it => `<span class="word-chip">${esc(it.en)}</span>`).join('')}${items.length > 8 ? `<span class="word-chip more">+${items.length - 8}</span>` : ''}</div>
       </div>
-      ${goal ? `<div class="intro-goal">🎯 ${rtlSafe(goal)}</div>` : ''}
+      ${goal ? `<div class="intro-goal"> ${rtlSafe(goal)}</div>` : ''}
     </div>
     <div class="foot"><button class="btn" onclick="startLesson('${UNIT ? UNIT.id : ''}','${LESSON.id}', true)">يلا نبدأ</button></div>
   </div>`;
@@ -1029,7 +1045,7 @@ function renderLessonIntro() {
 
 function startReview() {
   const items = dueItems(15);
-  if (!items.length) return toast('مفيش كلمات مستحقة للمراجعة النهاردة ✅');
+  if (!items.length) return toast('مفيش كلمات مستحقة للمراجعة النهاردة ');
   UNIT = null;
   LESSON = { id: 'review', title_ar: 'مراجعة النهاردة', items: items };
   Q = newSession(items.map((it, i) => ({ type: pickType(it, i), item: it })), { review: true });
@@ -1038,7 +1054,7 @@ function startReview() {
 
 function startErrors() {
   const items = errorItems(12);
-  if (!items.length) return toast('مفيش أخطاء متراكمة — تمام 👌');
+  if (!items.length) return toast('مفيش أخطاء متراكمة — تمام ');
   UNIT = null;
   LESSON = { id: 'errors', title_ar: 'تدريب على أخطائي', items: items };
   Q = newSession(items.map((it, i) => ({ type: pickType(it, i), item: it })), { review: true, errors: true });
@@ -1130,7 +1146,7 @@ function renderDaily() {
   const row = (k, ic, title, sub, action, cta) => {
     const ok = dailyDone(k);
     return `<div class="promo">
-      <div class="promo-ic">${ok ? '✅' : ic}</div>
+      <div class="promo-ic">${ok ? '' : ic}</div>
       <div class="promo-tx"><b>${title}</b><span>${sub}</span></div>
       ${ok ? '<span class="done-pill">خلص</span>' : `<button class="btn small" onclick="${action}">${cta}</button>`}
     </div>`;
@@ -1138,19 +1154,19 @@ function renderDaily() {
   app.innerHTML = `
   <div class="screen">
     ${hdrBar('تمارين النهاردة', `${doneCount} من ${DAILY_KEYS.length} خلصوا`, "go('home')",
-      `<span class="pill ltr">${ST.streak} 🔥</span>`)}
+      `<span class="pill ltr">${ST.streak} </span>`)}
     <div class="body">
       <div class="cta-card" style="margin-bottom:14px">
         <div class="cta-k">خطة النهاردة</div>
         <div class="cta-t">${doneCount}/${DAILY_KEYS.length} مخلصين</div>
-        <div class="cta-s">${doneCount === DAILY_KEYS.length ? 'خلصت خطة النهاردة — شغل عالي 👏' : 'خمس دقايق وتبقى خلصتها'}</div>
+        <div class="cta-s">${doneCount === DAILY_KEYS.length ? 'خلصت خطة النهاردة — شغل عالي ' : 'خمس دقايق وتبقى خلصتها'}</div>
         <div class="cta-bar"><i style="width:${pct(doneCount, DAILY_KEYS.length)}%"></i></div>
       </div>
-      ${row('review', '🔁', 'مراجعة المستحق', due ? `${due} كلمة مستحقة للمراجعة` : 'مفيش حاجة مستحقة — تمام', 'startReview()', 'ابدأ')}
-      ${row('lesson', '📘', 'الدرس الجاي', nu ? `${esc(nu.lesson.title_ar)} · ${esc(nu.lv.code)}` : 'خلصت كل الدروس المتاحة', nu ? `startLesson('${nu.unit.id}','${nu.lesson.id}')` : 'renderLevels()', 'ابدأ')}
-      ${row('dictate', '✍️', 'إملاء', '٨ جمل تسمعها وتكتبها', "startDrill('dictate')", 'ابدأ')}
-      ${row('listen', '🎧', 'استماع', '٦ كلمات تسمعها وتختار معناها', "startDrill('listen')", 'ابدأ')}
-      ${row('mistakes', '🎯', 'أخطاء بتتكرر', mis ? `${mis} كلمة غلطت فيها قبل كده` : 'مفيش أخطاء متكررة — ممتاز', "startDrill('mistakes')", 'اتمرن')}
+      ${row('review', '', 'مراجعة المستحق', due ? `${due} كلمة مستحقة للمراجعة` : 'مفيش حاجة مستحقة — تمام', 'startReview()', 'ابدأ')}
+      ${row('lesson', '', 'الدرس الجاي', nu ? `${esc(nu.lesson.title_ar)} · ${esc(nu.lv.code)}` : 'خلصت كل الدروس المتاحة', nu ? `startLesson('${nu.unit.id}','${nu.lesson.id}')` : 'renderLevels()', 'ابدأ')}
+      ${row('dictate', '', 'إملاء', '٨ جمل تسمعها وتكتبها', "startDrill('dictate')", 'ابدأ')}
+      ${row('listen', '', 'استماع', '٦ كلمات تسمعها وتختار معناها', "startDrill('listen')", 'ابدأ')}
+      ${row('mistakes', '', 'أخطاء بتتكرر', mis ? `${mis} كلمة غلطت فيها قبل كده` : 'مفيش أخطاء متكررة — ممتاز', "startDrill('mistakes')", 'اتمرن')}
       <p class="home-foot">الخطة بتتغير كل يوم لوحدها · خلّص الخمسة وخد ٢٠ XP زيادة</p>
     </div>
   </div>`;
@@ -1172,12 +1188,12 @@ function renderStories() {
   const doneIds = (ST.stories && ST.stories.done) || {};
   const card = s => `
     <div class="story-row" onclick="renderStory('${s.id}')">
-      <div class="story-ic">${s.emoji}</div>
+      <div class="story-ic">${ico('book', 22)}</div>
       <div class="story-tx">
         <b>${esc(s.title_ar)}</b>
         <span>${esc(s.title_en)} · ${s.lines.length} سطر</span>
       </div>
-      <div class="story-lv">${doneIds[s.id] ? '✓' : s.level}</div>
+      <div class="story-lv">${doneIds[s.id] ? '' : s.level}</div>
     </div>`;
   const byLv = {};
   list.forEach(s => { (byLv[s.level] = byLv[s.level] || []).push(s); });
@@ -1200,7 +1216,7 @@ function renderStory(id) {
   if (!s) return renderStories();
   const lines = s.lines.map((l, i) => `
       <div class="story-line" data-i="${i}">
-        <div class="sl-en ltr" onclick="storyPlay(${i})"><span class="sl-spk">🔊</span>${esc(l.en)}</div>
+        <div class="sl-en ltr" onclick="storyPlay(${i})"><span class="sl-spk"></span>${esc(l.en)}</div>
         <div class="sl-ar">${esc(l.ar)}</div>
       </div>`).join('');
   const words = s.words.map((w, i) => `
@@ -1210,7 +1226,7 @@ function renderStory(id) {
       </button>`).join('');
   app.innerHTML = `
   <div class="screen">
-    ${hdrBar(s.emoji + ' ' + esc(s.title_ar), `${esc(s.title_en)} · ${s.level}`, 'renderStories()')}
+    ${hdrBar(ico('book', 16) + ' ' + esc(s.title_ar), `${esc(s.title_en)} · ${s.level}`, 'renderStories()')}
     <div class="body">
       <div class="card story-card">
         <button class="btn ghost small" style="width:auto;margin:0 auto 10px" onclick="storyPlayAll()">▶ اسمع القصة كلها</button>
@@ -1286,7 +1302,7 @@ function storyAnswer(btn, qi, ok) {
       save();
     }
     box.innerHTML = `<div class="card" style="text-align:center;background:var(--ok-soft);border-color:var(--ok)">
-      <b style="font-size:16px">${sc}% — ${sc >= 50 ? 'فهمت القصة 👏' : 'اقراها تاني وجاوب'}</b>
+      <b style="font-size:16px">${sc}% — ${sc >= 50 ? 'فهمت القصة ' : 'اقراها تاني وجاوب'}</b>
       <div style="font-size:12px;color:var(--muted);margin-top:4px">${sc >= 50 ? '+10 XP' : ''}</div>
     </div>`;
   }
@@ -1415,7 +1431,7 @@ function renderQuestion() {
     const opts = optionsFor(q.item, 'ar', lessonLike);
     body = `
       <div class="q-card">
-        <button class="speak" id="spk">🔊</button>
+        <button class="speak" id="spk"></button>
         <div class="q-hint">اسمع الكلمة واختار معناها</div>
         <button class="speak small" id="spk2">ببطء</button>
       </div>
@@ -1423,7 +1439,7 @@ function renderQuestion() {
   } else if (q.type === 'type') {
     body = `
       <div class="q-card">
-        <button class="speak" id="spk">🔊</button>
+        <button class="speak" id="spk"></button>
         <div class="q-hint">${LANG === 'zh' ? 'اسمع واكتب الكلمة بالبينيين (الحروف اللاتينية)' : 'اسمع واكتب الكلمة ب' + courseAdj()}</div>
         <button class="speak small" id="spk2">ببطء</button>
         <input class="type-input" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here…">
@@ -1433,7 +1449,6 @@ function renderQuestion() {
     const opts = optionsFor(q.item, 'en', lessonLike);
     body = `
       <div class="q-card">
-        <div class="q-emoji">${q.item.emoji}</div>
         <div class="q-ar">${esc(q.item.ar)}</div>
         <div class="q-hint">إيه الترجمة الصح؟</div>
       </div>
@@ -1442,34 +1457,31 @@ function renderQuestion() {
     const opts = optionsFor(q.item, 'ar', lessonLike);
     body = `
       <div class="q-card">
-        <div class="q-emoji">${q.item.emoji}</div>
         <div class="q-word">${esc(q.item.en)}</div>
-        <button class="speak small" id="spk">🔊</button>
+        <button class="speak small" id="spk"></button>
       </div>
       <div class="opts">${opts.map(o => `<button class="opt" data-ok="${o.en === q.item.en}">${esc(o.ar)}</button>`).join('')}</div>`;
   } else if (q.type === 'say') {
     body = `
       <div class="q-card">
-        <div class="q-emoji">${q.item.emoji}</div>
         <div class="q-word en">${esc(q.item.en)}</div>
         <div class="q-hint">اسمع الجملة وبعدين قولها بالمايك</div>
         <div class="say-row">
-          <button class="speak small" id="spk">🔊</button>
-          <button class="mic-btn" id="mic">🎤 قولها</button>
+          <button class="speak small" id="spk"></button>
+          <button class="mic-btn" id="mic"> قولها</button>
         </div>
         <div class="say-heard" id="heard"></div>
         <div class="rec-row" id="recRow" style="display:none;gap:8px;margin-top:10px">
           <button class="btn ghost small" id="playRec" style="width:auto;padding:0 14px">▶ اسمّع تسجيلك</button>
-          <button class="btn ghost small" id="playOrig" style="width:auto;padding:0 14px">🔊 اسمّع الأصل</button>
+          <button class="btn ghost small" id="playOrig" style="width:auto;padding:0 14px"> اسمّع الأصل</button>
         </div>
-        <button class="btn ghost small" id="sayRetry" style="display:none;margin-top:10px;width:auto;padding:0 14px">🎤 جرّب تاني</button>
+        <button class="btn ghost small" id="sayRetry" style="display:none;margin-top:10px;width:auto;padding:0 14px"> جرّب تاني</button>
         <button class="btn ghost small" id="skipSay" style="display:none;margin-top:10px;width:auto;padding:0 14px">مش هقدر أتكلم دلوقتي — تخطّى</button>
       </div>`;
   } else {
     const words = q.item.en.replace(/[?.!]/g, '').split(/\s+/);
     body = `
       <div class="q-card">
-        <div class="q-emoji">${q.item.emoji}</div>
         <div class="q-ar">${esc(q.item.ar)}</div>
         <div class="q-hint">رتّب الكلمات ب${courseAdj()}</div>
       </div>
@@ -1480,7 +1492,7 @@ function renderQuestion() {
   app.innerHTML = `
   <div class="screen lesson">
     <div class="topbar">
-      <div class="close" onclick="renderUnits()">✕</div>
+      <div class="close" onclick="renderUnits()">${ico('x', 18)}</div>
       <div class="qbar"><i style="width:${progress}%"></i></div>
       <div class="qcount ltr">${Q.i + 1}/${total}</div>
     </div>
@@ -1508,7 +1520,7 @@ function renderQuestion() {
       const ok = norm(attempt) === norm(right);
       const fb = document.getElementById('fb');
       fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-      fb.textContent = ok ? 'صح ✔' : 'الصح: ' + q.item.en;
+      fb.textContent = ok ? 'صح ' : 'الصح: ' + q.item.en;
       if (ok) Q.correct++;
       recordAnswer(q.item.id, ok);
       Q.locked = true;
@@ -1534,7 +1546,7 @@ function renderQuestion() {
       const ok = norm(input.value) === norm(answer);
       const fb = document.getElementById('fb');
       fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-      fb.textContent = ok ? 'صح ✔' : 'الصح: ' + answer + ' — ' + q.item.en + ' (' + q.item.ar + ')';
+      fb.textContent = ok ? 'صح ' : 'الصح: ' + answer + ' — ' + q.item.en + ' (' + q.item.ar + ')';
       if (ok) Q.correct++;
       recordAnswer(q.item.id, ok);
       Q.locked = true;
@@ -1602,7 +1614,7 @@ function renderQuestion() {
         (!ok && sc.focus.length ? `<div class="say-miss">ركّز على: ${esc(sc.focus.join(' '))}</div>` : '');
       const fb = document.getElementById('fb');
       fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-      fb.textContent = ok ? 'نطقك واضح ✔' : 'قربت — اسمع الأصل تاني وقولها ورا الصوت';
+      fb.textContent = ok ? 'نطقك واضح ' : 'قربت — اسمع الأصل تاني وقولها ورا الصوت';
       if (ok) Q.correct++;
       recordAnswer(q.item.id, ok);
       Q.locked = true;
@@ -1646,7 +1658,7 @@ function renderQuestion() {
         if (!ok) btn.classList.add('no');
         const fb = document.getElementById('fb');
         fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-        fb.textContent = ok ? 'صح ✔' : 'الصح: ' + q.item.en + ' — ' + q.item.ar;
+        fb.textContent = ok ? 'صح ' : 'الصح: ' + q.item.en + ' — ' + q.item.ar;
         if (ok) Q.correct++;
         recordAnswer(q.item.id, ok);
         next.style.visibility = 'visible';
@@ -1747,7 +1759,7 @@ function finishPlacement() {
   <div class="screen">
     <div class="result">
       <div class="ring" style="--p:${score}%"><span>${score}%</span></div>
-      <h1 style="font-size:22px;margin:0">${score >= 80 ? 'مستواك حلو 👏' : (score >= 40 ? 'يلا نبدأ من مكانك الصح' : 'يلا نبدأ من الأساس 💪')}</h1>
+      <h1 style="font-size:22px;margin:0">${score >= 80 ? 'مستواك حلو ' : (score >= 40 ? 'يلا نبدأ من مكانك الصح' : 'يلا نبدأ من الأساس ')}</h1>
       <p style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${esc(label)}</p>
       <div class="stat-grid">
         <div class="stat"><b class="ltr">${Q.correct}/${total}</b><span>صح</span></div>
@@ -1805,7 +1817,7 @@ function finish() {
   <div class="screen">
     <div class="result">
       <div class="ring" style="--p:${score}%"><span>${score}%</span></div>
-      <h1 style="font-size:22px;margin:0">${passed ? 'برافو! 🎉' : 'كمّل، قربت 💪'}</h1>
+      <h1 style="font-size:22px;margin:0">${passed ? 'برافو! ' : 'كمّل، قربت '}</h1>
       <p style="color:var(--muted);font-size:13px;margin-top:8px">
         ${Q.review ? 'المراجعة خلصت — الكلمات اللي جبتها صح اتباعدت.' : (passed ? (isTest ? 'امتحان الوحدة عدّى.' : 'الدرس اتحفظ وخلص.') : 'محتاج ' + need + '% عشان يتحسب.')}
         ${esc(LESSON.title_ar)}
@@ -1813,7 +1825,7 @@ function finish() {
       <div class="stat-grid">
         <div class="stat"><b class="ltr">${Q.correct}/${total}</b><span>صح</span></div>
         <div class="stat"><b class="ltr">+${gained}</b><span>XP</span></div>
-        <div class="stat"><b class="ltr">${ST.streak} 🔥</b><span>ستريك</span></div>
+        <div class="stat"><b class="ltr">${ST.streak} </b><span>ستريك</span></div>
       </div>
       ${nextBtn}
       <button class="btn ghost" style="margin-top:10px" onclick="renderUnits()">رجوع للدروس</button>
@@ -1852,8 +1864,8 @@ function renderAI() {
   app.innerHTML = `
   <div class="screen lesson intro">
     <div class="topbar">
-      <div class="close" onclick="renderUnits()">✕</div>
-      <div style="flex:1;font-weight:800">المساعد الذكي ✨</div>
+      <div class="close" onclick="renderUnits()">${ico('x', 18)}</div>
+      <div style="flex:1;font-weight:800">المساعد الذكي </div>
       ${avatarBtn('icon-btn', 'border-color:var(--line);background:var(--card);color:var(--ink)')}
       <span class="pill" style="background:var(--track);color:var(--muted);border-color:var(--line)">
         ${AI.flag ? (key ? 'متبقي ' + AI.left() + '/' + AI.perUserDaily : 'ردود محفوظة') : 'مقفول'}
@@ -1878,7 +1890,7 @@ function renderAI() {
     <div class="foot">
       <div style="display:flex;gap:8px">
         <input class="type-input" id="aiin" placeholder="اكتب سؤالك…" style="margin-top:0;text-align:right;direction:rtl;font-size:15px">
-        <button class="btn" style="width:auto;padding:0 20px" onclick="askAI()">➤</button>
+        <button class="btn" style="width:auto;padding:0 20px" onclick="askAI()"></button>
       </div>
     </div>
   </div>`;
@@ -1927,10 +1939,10 @@ async function askAI(text) {
 
 /* ---------------- welcome / onboarding / account ---------------- */
 const SLIDES = [
-  { e: '👋', t: 'أهلاً بيك في ' + (window.BRAND ? window.BRAND.name : 'لسان'), s: 'لسان واحد… كل اللغات — ١٠ دقايق في اليوم، من غير حفظ ممل ومن غير كتب.' },
-  { e: '🎧', t: 'اسمع وكرّر', s: 'كل كلمة وجملة ليها نطق واضح. اسمع، وكرّر بصوت عالي — زي ما بتتعلم من حد بيكلمك.' },
-  { e: '✍️', t: 'جرّب بإيدك', s: 'تمارين مش اختيارات وبس: اسمع واختار، اكتب الكلمة، رتّب الجملة.' },
-  { e: '🧠', t: 'ثبّت اللي اتعلمته', s: 'التكرار المتباعد بيرجّعلك الكلمة قبل ما تنساها، وامتحان قصير بعد كل وحدة.' }
+  { e: '', t: 'أهلاً بيك في ' + (window.BRAND ? window.BRAND.name : 'لسان'), s: 'لسان واحد… كل اللغات — ١٠ دقايق في اليوم، من غير حفظ ممل ومن غير كتب.' },
+  { e: '', t: 'اسمع وكرّر', s: 'كل كلمة وجملة ليها نطق واضح. اسمع، وكرّر بصوت عالي — زي ما بتتعلم من حد بيكلمك.' },
+  { e: '', t: 'جرّب بإيدك', s: 'تمارين مش اختيارات وبس: اسمع واختار، اكتب الكلمة، رتّب الجملة.' },
+  { e: '', t: 'ثبّت اللي اتعلمته', s: 'التكرار المتباعد بيرجّعلك الكلمة قبل ما تنساها، وامتحان قصير بعد كل وحدة.' }
 ];
 let ONB = { step: 0, lang: 'en', level: 'A1' };
 let DEL_ARMED = false;
@@ -1941,7 +1953,7 @@ function togglePw(id, btn) {
   const el = document.getElementById(id);
   if (!el) return;
   el.type = el.type === 'password' ? 'text' : 'password';
-  if (btn) btn.textContent = el.type === 'password' ? '👁' : '🙈';
+  if (btn) btn.textContent = el.type === 'password' ? '' : '';
 }
 /* تقدم الضيف بيتنقل للحساب الجديد (نقل، مش نسخة).
    النسخة القديمة كانت بتسيب بيانات الضيف مكانها، فلما المستخدم يعمل خروج
@@ -1969,10 +1981,10 @@ function renderWelcome() {
     foot = `<button class="btn" onclick="onbNext()">${s === 3 ? 'يلا نبدأ' : 'التالي'}</button>` +
       (Account.hasAccount() ? `<p class="mini">عندك حساب على الجهاز ده؟ <a onclick="go('signin')">سجّل دخول</a></p>` : '');
   } else if (s === 4) {
-    const onbLangs = [['en','🇬🇧','إنجليزي'],['es','🇪🇸','إسباني'],['de','🇩🇪','ألماني'],['zh','🇨🇳','صيني'],['fr','🇫🇷','فرنسي'],['tr','🇹🇷','تركي']];
+    const onbLangs = [['en','en','إنجليزي'],['es','es','إسباني'],['de','de','ألماني'],['zh','zh','صيني'],['fr','fr','فرنسي'],['tr','tr','تركي']];
     inner = `<h1>هتتعلم أنهي لغة؟</h1><p>ست لغات شغالين دلوقتي: إنجليزي وإسباني وألماني وصيني وفرنسي وتركي — نفس النظام ونفس التمارين.</p>
       <div class="lang-grid" style="padding:18px 0 0">
-        ${onbLangs.map(([c,f,n]) => `<div class="lang-card ${ONB.lang === c ? 'active' : ''}" data-onb-lang="${c}"><div class="flag">${f}</div><div class="nm">${n}</div><div class="sub">${langRange(c)}</div><div class="badge">${ONB.lang === c ? 'مختار' : 'اختاره'}</div></div>`).join('')}
+        ${onbLangs.map(([c,f,n]) => `<div class="lang-card ${ONB.lang === c ? 'active' : ''}" data-onb-lang="${c}"><div class="flag">${flagIco(f)}</div><div class="nm">${n}</div><div class="sub">${langRange(c)}</div><div class="badge">${ONB.lang === c ? 'مختار' : 'اختاره'}</div></div>`).join('')}
       </div>`;
     foot = `<button class="btn" onclick="onbNext()">كمّل</button>`;
   } else if (s === 5) {
@@ -1981,9 +1993,9 @@ function renderWelcome() {
     const nameAr = (cd && cd.course && cd.course.name_ar) || 'إنجليزي';
     const rows = lvls.map((lv, i) => `
       <div class="level-card ${i === 0 ? 'sel' : 'locked'}" data-lv="${lv.code}">
-        <div class="level-badge ${i === 0 ? '' : 'lock'}">${i === 0 ? lv.code : '🔒'}</div>
+        <div class="level-badge ${i === 0 ? '' : 'lock'}">${i === 0 ? lv.code : ''}</div>
         <div class="level-meta"><div class="t">${lv.title_ar || lv.title}</div><div class="s">${lv.sub || ''}</div></div>
-        <div class="chev">${i === 0 ? '✓' : ''}</div>
+        <div class="chev">${i === 0 ? '' : ''}</div>
       </div>`).join('');
     const note = lvls.length === 1
       ? `<p class="mini">${nameAr} فيه دلوقتي ${lvls[0].code} كامل، وباقي المستويات بتنزل تباعًا.</p>`
@@ -2000,7 +2012,7 @@ function renderWelcome() {
           <input class="type-input" id="onbEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></div>
         <div class="field"><label for="onbPw">الباسورد</label>
           <div class="pw-wrap"><input class="type-input" id="onbPw" type="password" autocomplete="new-password" placeholder="6 حروف أو أرقام على الأقل">
-          <button class="pw-eye" type="button" onclick="togglePw('onbPw', this)" aria-label="إظهار الباسورد">👁</button></div></div>
+          <button class="pw-eye" type="button" onclick="togglePw('onbPw', this)" aria-label="إظهار الباسورد"></button></div></div>
         <div class="err" id="onbErr"></div>
       </div>`;
     foot = `<button class="btn" id="onbGo">اعمل الحساب وابدأ</button>
@@ -2040,7 +2052,7 @@ async function onbSignUp() {
     ST = load(); applyTheme(); ONB.step = 0;
     setLang(ONB.lang || 'en');
     await syncOnBoot();
-    toast('أهلاً يا ' + (u.name.split(' ')[0] || u.name) + ' 👋');
+    toast('أهلاً يا ' + (u.name.split(' ')[0] || u.name) + ' ');
     go('');
   } catch (e) {
     if (err) err.textContent = e.message || 'حصلت مشكلة — جرّب تاني';
@@ -2066,14 +2078,14 @@ function renderSignIn() {
   <div class="screen onb-screen">
     <div class="onb-top"><button class="close" onclick="ONB.step=6;renderWelcome()" aria-label="رجوع">›</button><span></span></div>
     <div class="onb-body">
-      <div class="onb-art" style="font-size:44px">🔑</div>
+      <div class="onb-art" style="font-size:44px"></div>
       <h1>تسجيل الدخول</h1><p>ادخل بالإيميل والباسورد بتوع حسابك — من أي جهاز، وتقدمك بيجيلك معاك.</p>
       <div style="margin-top:18px;text-align:right">
         <div class="field"><label for="siEmail">الإيميل</label>
           <input class="type-input" id="siEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></div>
         <div class="field"><label for="siPw">الباسورد</label>
           <div class="pw-wrap"><input class="type-input" id="siPw" type="password" autocomplete="current-password" placeholder="الباسورد">
-          <button class="pw-eye" type="button" onclick="togglePw('siPw', this)" aria-label="إظهار الباسورد">👁</button></div></div>
+          <button class="pw-eye" type="button" onclick="togglePw('siPw', this)" aria-label="إظهار الباسورد"></button></div></div>
         <div class="err" id="siErr"></div>
       </div>
     </div>
@@ -2102,7 +2114,7 @@ async function signInNow() {
     ST = load(); applyTheme(); ONB.step = 0;
     setLang(ONB.lang || 'en');
     await syncOnBoot();
-    toast('نورت يا ' + (u.name.split(' ')[0] || u.name) + ' 👋');
+    toast('نورت يا ' + (u.name.split(' ')[0] || u.name) + ' ');
     go('');
   } catch (e) {
     if (err) err.textContent = e.message || 'مش عارفين ندخلك — جرّب تاني';
@@ -2128,7 +2140,7 @@ window.forgotPw = forgotPw;
 
 function syncLabel() {
   const s = (window.Sync && Sync.status) ? Sync.status() : { state: 'off' };
-  if (s.state === 'ok') return 'متزامن ✅';
+  if (s.state === 'ok') return 'متزامن ';
   if (s.state === 'offline') return 'بيتزامن أول ما النت يرجع ⏳';
   if (s.state === 'pending') return 'مستني يرفع ⏳';
   if (s.state === 'guest') return 'من غير مزامنة';
@@ -2165,13 +2177,13 @@ function renderProfile() {
       </div>
 
       <div class="card" style="margin-bottom:12px">
-        <div class="kv"><span>اللغة</span><b>${courseName()} ${courseFlag()}</b></div>
+        <div class="kv"><span>اللغة</span><b>${courseName()} ${flagIco(courseFlag(), 18)}</b></div>
         <div class="kv"><span>المستوى</span><b>${esc(u.level || 'A1')} — مبتدئ</b></div>
-        <div class="kv"><span>أطول ستريك</span><b class="ltr">${ST.best || ST.streak || 0} 🔥</b></div>
+        <div class="kv"><span>أطول ستريك</span><b class="ltr">${ST.best || ST.streak || 0} </b></div>
         <div class="kv"><span>امتحانات عدّيتها</span><b class="ltr">${tests}</b></div>
         <div class="kv"><span>كلمات مستحقة للمراجعة</span><b class="ltr">${due}</b></div>
         <div class="kv" style="border:0;padding-bottom:0"><span>الوضع</span>
-          <b><button class="btn ghost small" style="width:auto;padding:8px 14px" onclick="toggleTheme()">${isDark() ? 'داكن 🌙' : 'فاتح ☀️'}</button></b></div>
+          <b><button class="btn ghost small" style="width:auto;padding:8px 14px" onclick="toggleTheme()">${isDark() ? 'داكن' : 'فاتح'}</button></b></div>
       </div>
 
       ${u.guest ? `<div class="card" style="margin-bottom:12px;background:var(--warn-bg);border-color:var(--warn-line)">
@@ -2276,16 +2288,15 @@ function renderExamQuestion() {
   app.innerHTML = `
   <div class="screen lesson">
     <div class="topbar">
-      <div class="close" onclick="renderExamStart('${EXAM.level}')">✕</div>
+      <div class="close" onclick="renderExamStart('${EXAM.level}')">${ico('x', 18)}</div>
       <div class="qbar"><i style="width:${pct}%"></i></div>
       <div class="qcount ltr">${EXAM.i + 1}/${total}</div>
     </div>
     <div class="lesson-title">امتحان ${EXAM.level} · ${courseName()}</div>
     <div class="q-wrap">
       <div class="q-card">
-        <div class="q-emoji">${q.item.emoji || '📝'}</div>
         <div class="q-word ltr">${esc(q.item.en)}</div>
-        <button class="speak small" id="spk">🔊</button>
+        <button class="speak small" id="spk"></button>
       </div>
       <div class="opts">${q.opts.map(o => `<button class="opt" data-ok="${o.id === q.item.id}">${esc(o.ar)}</button>`).join('')}</div>
       <div class="feedback" id="fb"></div>
@@ -2304,7 +2315,7 @@ function renderExamQuestion() {
       btn.classList.add(ok ? 'ok' : 'no');
       document.querySelectorAll('.opt').forEach(b => { if (b.dataset.ok === 'true') b.classList.add('ok'); });
       fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-      fb.textContent = ok ? 'صح ✔' : ('الصح: ' + q.item.ar);
+      fb.textContent = ok ? 'صح ' : ('الصح: ' + q.item.ar);
       document.getElementById('next').style.visibility = 'visible';
     };
   });
@@ -2335,17 +2346,17 @@ function renderExamResult(level, score) {
   const right = Math.round((score / 100) * total);
   app.innerHTML = `
   <div class="screen">
-    ${hdrBar(pass ? 'مبروك! 🎉' : 'قريب أوي', 'امتحان ' + level + ' · ' + courseName(), "renderLevels()")}
+    ${hdrBar(pass ? 'مبروك! ' : 'قريب أوي', 'امتحان ' + level + ' · ' + courseName(), "renderLevels()")}
     <div class="body">
       <div class="card" style="text-align:center">
         <div style="font-size:44px;font-weight:900;color:${pass ? 'var(--teal)' : 'var(--bad)'}" class="ltr">${score}%</div>
         <div style="font-size:13px;color:var(--muted);font-weight:800;margin-top:4px">${right} من ${total} صح</div>
         <div style="font-size:13px;line-height:1.9;margin-top:10px">
-          ${pass ? 'عدّيت امتحان ' + level + ' في ' + courseName() + ' — شهادتك جاهزة 👇'
+          ${pass ? 'عدّيت امتحان ' + level + ' في ' + courseName() + ' — شهادتك جاهزة '
                 : 'محتاج ٨٠٪ عشان تعدّي. راجع الوحدات وجرّب تاني — كل محاولة بتعلّمك حاجة.'}
         </div>
       </div>
-      ${pass ? `<button class="btn" style="margin-top:14px" onclick="renderCertificate('${level}', ${score})">🎓 شوف الشهادة</button>` : ''}
+      ${pass ? `<button class="btn" style="margin-top:14px" onclick="renderCertificate('${level}', ${score})"> شوف الشهادة</button>` : ''}
       <button class="btn ghost" style="margin-top:10px" onclick="startExam('${level}')">${pass ? 'أعد الامتحان' : 'جرّب تاني'}</button>
       <button class="btn ghost" style="margin-top:10px" onclick="renderLevels()">رجوع للمستويات</button>
     </div>
@@ -2369,7 +2380,7 @@ function renderExamStart(levelCode) {
         ${c ? `<div class="kv" style="margin-top:10px"><span>شهادتك</span><b>${c.score}% · ${c.date}</b></div>` : ''}
       </div>
       <button class="btn" style="margin-top:14px" onclick="startExam('${levelCode}')">${c ? 'أعد الامتحان' : 'ابدأ الامتحان'}</button>
-      ${c ? `<button class="btn ghost" style="margin-top:10px" onclick="renderCertificate('${levelCode}', ${c.score})">🎓 شوف الشهادة</button>` : ''}
+      ${c ? `<button class="btn ghost" style="margin-top:10px" onclick="renderCertificate('${levelCode}', ${c.score})"> شوف الشهادة</button>` : ''}
     </div>
   </div>`;
 }
@@ -2391,7 +2402,7 @@ function renderCertificate(levelCode, score) {
   const c = (ST.certs && ST.certs[levelCode]) || { score: score, date: today() };
   app.innerHTML = `
   <div class="screen">
-    ${hdrBar('الشهادة 🎓', courseName() + ' · ' + levelCode, "renderLevels()")}
+    ${hdrBar('الشهادة ', courseName() + ' · ' + levelCode, "renderLevels()")}
     <div class="body">
       <div class="cert">
         <div class="cert-top">${esc(APP_NAME)} · ${esc(APP_NAME_EN || 'Lisan')}</div>
@@ -2401,8 +2412,8 @@ function renderCertificate(levelCode, score) {
         <div class="cert-score ltr">${c.score}%</div>
         <div class="cert-date ltr">${c.date}</div>
       </div>
-      <button class="btn" style="margin-top:14px" onclick="downloadCert('${levelCode}')">⬇️ حمّل الشهادة صورة</button>
-      <button class="btn ghost" style="margin-top:10px" onclick="shareCert('${levelCode}')">📤 شارك النتيجة</button>
+      <button class="btn" style="margin-top:14px" onclick="downloadCert('${levelCode}')"> حمّل الشهادة صورة</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="shareCert('${levelCode}')"> شارك النتيجة</button>
     </div>
   </div>`;
 }
@@ -2447,7 +2458,7 @@ function downloadCert(levelCode) {
 
 function shareCert(levelCode) {
   const c = (ST.certs && ST.certs[levelCode]) || { score: EXAM.score, date: today() };
-  const txt = 'خلصت مستوى ' + levelCode + ' في ' + courseName() + ' على لسان بنسبة ' + c.score + '٪ 🎓';
+  const txt = 'خلصت مستوى ' + levelCode + ' في ' + courseName() + ' على لسان بنسبة ' + c.score + '٪ ';
   try {
     if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); return; }
   } catch (e) {}
@@ -2477,7 +2488,7 @@ function pronLine(sc) {
   if (!sc.pct) return '';
   let t = 'نطقك ' + sc.pct + '٪';
   if (sc.focus && sc.focus.length) t += ' — ركّز على: ' + sc.focus.join('، ');
-  else t += ' — كل الكلمات واضحة 👏';
+  else t += ' — كل الكلمات واضحة ';
   return t;
 }
 
@@ -2485,19 +2496,19 @@ function renderVoice() {
   RERENDER = renderVoice;
   const bubbles = VOICE.msgs.length ? VOICE.msgs.map(m =>
     `<div class="vbubble ${m.role}">${fmt(m.text)}</div>`).join('')
-    : `<div class="vbubble ai">أهلاً 👋 دوس على المايك وقول حاجة بال${courseName()} — أنا هسمعك، أرد عليك بالصوت، وأصحح الغلط وأقيّم نطقك.</div>`;
+    : `<div class="vbubble ai">أهلاً  دوس على المايك وقول حاجة بال${courseName()} — أنا هسمعك، أرد عليك بالصوت، وأصحح الغلط وأقيّم نطقك.</div>`;
   app.innerHTML = `
   <div class="screen lesson intro">
     <div class="topbar">
-      <div class="close" onclick="renderUnits()">✕</div>
-      <div style="flex:1;font-weight:800">محادثة صوتية 🎙️ <span style="font-size:12px;color:var(--muted)">${courseName()}</span></div>
+      <div class="close" onclick="renderUnits()">${ico('x', 18)}</div>
+      <div style="flex:1;font-weight:800">محادثة صوتية  <span style="font-size:12px;color:var(--muted)">${courseName()}</span></div>
       <span class="pill" style="background:var(--track);color:var(--muted);border-color:var(--line)">
         ${Voice.available() ? 'المايك جاهز' : 'المايك مش متاح'}
       </span>
     </div>
     <div class="body" style="flex:1;padding-top:8px">
       <div class="vchat">${bubbles}${VOICE.busy ? '<div class="vbubble ai">…</div>' : ''}</div>
-      ${VOICE.target ? `<button class="btn ghost small" style="width:auto;margin:6px auto 0" onclick="Voice.reply(VOICE.target)">🔊 اسمع الجملة تاني</button>` : ''}
+      ${VOICE.target ? `<button class="btn ghost small" style="width:auto;margin:6px auto 0" onclick="Voice.reply(VOICE.target)"> اسمع الجملة تاني</button>` : ''}
       <div class="chips" style="margin-top:10px">${voiceScenarios().map(x =>
         `<button class="chip" onclick="voiceStart('${esc(x)}')">${esc(x)}</button>`).join('')}</div>
       <div class="vhint">${voiceHint()}</div>
@@ -2657,18 +2668,18 @@ function renderSettings() {
 
       <div class="card" style="margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-          <div class="ico">🔑</div>
+          <div class="ico">${ico('key', 22)}</div>
           <div style="flex:1">
             <div style="font-weight:800;font-size:15px">مفتاح Gemini</div>
             <div style="font-size:12px;color:var(--muted);font-weight:700">
-              ${hasKey ? 'محفوظ على الجهاز ✓' : 'مش موجود — المساعد بيشتغل بالمصحح المحلي'}
+              ${hasKey ? 'محفوظ على الجهاز ' : 'مش موجود — المساعد بيشتغل بالمصحح المحلي'}
             </div>
           </div>
         </div>
         <div class="pw-wrap">
           <input class="type-input ltr" id="setKey" type="password" autocomplete="off" spellcheck="false"
             placeholder="${hasKey ? 'اكتب مفتاح جديد لو عايز تغيّره' : 'AIza… أو AQ.…'}">
-          <button class="pw-eye" type="button" onclick="togglePw('setKey', this)" aria-label="إظهار">👁</button>
+          <button class="pw-eye" type="button" onclick="togglePw('setKey', this)" aria-label="إظهار"></button>
         </div>
         <div class="row" style="margin-top:10px">
           <button class="btn small" onclick="saveKeyNow()">حفظ</button>
@@ -2687,7 +2698,7 @@ function renderSettings() {
       <div id="packRow"></div>
 
       <div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:12px">
-        <div class="ico">${isDark() ? '🌙' : '☀️'}</div>
+        <div class="ico">${isDark() ? ico('moon', 22) : ico('sun', 22)}</div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">المظهر</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">${isDark() ? 'داكن' : 'فاتح'}</div>
@@ -2755,7 +2766,7 @@ function audioFailBanner() {
   txt.style.cssText = 'flex:1';
   txt.textContent = 'الصوت البشري مش راضي يتحمّل من التطبيق. الدروس شغالة بالصوت الآلي لحد ما نصلحها — لو شوفت الرسالة دي، ابعتلنا سكرين شوت.';
   const x = document.createElement('button');
-  x.textContent = '✕';
+  x.textContent = '';
   x.setAttribute('aria-label', 'إغلاق');
   x.style.cssText = 'flex:0 0 auto;background:none;border:0;font-size:16px;color:#7a1c12;font-weight:900;line-height:1;padding:0 2px';
   x.onclick = () => d.remove();
@@ -2771,7 +2782,7 @@ async function renderPackRow() {
     const n = window.__PACKBUNDLED__.count || 0;
     el.innerHTML = `<div class="card" style="margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:12px">
-        <div class="ico">🎧</div>
+        <div class="ico">${ico('headphones', 22)}</div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">الصوت البشري</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">
@@ -2788,7 +2799,7 @@ async function renderPackRow() {
   el.innerHTML = `
     <div class="card" style="margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:12px">
-        <div class="ico">🎧</div>
+        <div class="ico">${ico('headphones', 22)}</div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">الصوت البشري</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">
@@ -2840,7 +2851,7 @@ function saveKeyNow() {
   if (v.length < 20) return keyMsg('المفتاح قصير — مفتاح Gemini بيبدأ بـAIza أو AQ. وطوله 30 حرف على الأقل', false);
   AI.setKey(v);
   if (el) el.value = '';
-  keyMsg('المفتاح اتحفظ على الجهاز ✓', true);
+  keyMsg('المفتاح اتحفظ على الجهاز ', true);
   setTimeout(renderSettings, 600);
 }
 
