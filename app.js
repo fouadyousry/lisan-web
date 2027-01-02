@@ -1162,11 +1162,11 @@ function renderDaily() {
         <div class="cta-s">${doneCount === DAILY_KEYS.length ? 'خلصت خطة النهاردة — شغل عالي ' : 'خمس دقايق وتبقى خلصتها'}</div>
         <div class="cta-bar"><i style="width:${pct(doneCount, DAILY_KEYS.length)}%"></i></div>
       </div>
-      ${row('review', '', 'مراجعة المستحق', due ? `${due} كلمة مستحقة للمراجعة` : 'مفيش حاجة مستحقة — تمام', 'startReview()', 'ابدأ')}
-      ${row('lesson', '', 'الدرس الجاي', nu ? `${esc(nu.lesson.title_ar)} · ${esc(nu.lv.code)}` : 'خلصت كل الدروس المتاحة', nu ? `startLesson('${nu.unit.id}','${nu.lesson.id}')` : 'renderLevels()', 'ابدأ')}
-      ${row('dictate', '', 'إملاء', '٨ جمل تسمعها وتكتبها', "startDrill('dictate')", 'ابدأ')}
-      ${row('listen', '', 'استماع', '٦ كلمات تسمعها وتختار معناها', "startDrill('listen')", 'ابدأ')}
-      ${row('mistakes', '', 'أخطاء بتتكرر', mis ? `${mis} كلمة غلطت فيها قبل كده` : 'مفيش أخطاء متكررة — ممتاز', "startDrill('mistakes')", 'اتمرن')}
+      ${row('review', ico('repeat', 20), 'مراجعة المستحق', due ? `${due} كلمة مستحقة للمراجعة` : 'مفيش حاجة مستحقة — تمام', 'startReview()', 'ابدأ')}
+      ${row('lesson', ico('book', 20), 'الدرس الجاي', nu ? `${esc(nu.lesson.title_ar)} · ${esc(nu.lv.code)}` : 'خلصت كل الدروس المتاحة', nu ? `startLesson('${nu.unit.id}','${nu.lesson.id}')` : 'renderLevels()', 'ابدأ')}
+      ${row('dictate', ico('pencil', 20), 'إملاء', '٨ جمل تسمعها وتكتبها', "startDrill('dictate')", 'ابدأ')}
+      ${row('listen', ico('headphones', 20), 'استماع', '٦ كلمات تسمعها وتختار معناها', "startDrill('listen')", 'ابدأ')}
+      ${row('mistakes', ico('target', 20), 'أخطاء بتتكرر', mis ? `${mis} كلمة غلطت فيها قبل كده` : 'مفيش أخطاء متكررة — ممتاز', "startDrill('mistakes')", 'اتمرن')}
       <p class="home-foot">الخطة بتتغير كل يوم لوحدها · خلّص الخمسة وخد ٢٠ XP زيادة</p>
     </div>
   </div>`;
