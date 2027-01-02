@@ -419,7 +419,7 @@ function notifBlock() {
   const hh = String(c.hour).padStart(2, '0'), mm = String(c.minute).padStart(2, '0');
   return `<div class="card" style="margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:12px">
-      <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px"></div>
+      <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;color:var(--teal)">${ico('repeat', 22)}</div>
       <div style="flex:1">
         <div style="font-weight:800;font-size:15px">تذكير يومي</div>
         <div style="font-size:12px;color:var(--muted);font-weight:700">${Notify.label()}</div>
@@ -932,7 +932,7 @@ function renderUnits() {
       `<span class="pill ltr"><b data-count="${ST.xp}" style="font-weight:800">${ST.xp}</b> XP</span>`)}
     <div class="body">
       <div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:12px">
-        <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;font-size:20px"></div>
+        <div style="width:44px;height:44px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;color:var(--teal)">${ico('repeat', 22)}</div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">مراجعة النهاردة</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">${dueItems(999).length} كلمة مستحقة · تكرار متباعد SM-2</div>
@@ -940,7 +940,7 @@ function renderUnits() {
         <button class="btn small" style="width:auto" onclick="startReview()">ابدأ</button>
       </div>
       ${errorItems(99).length ? `<div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;background:var(--warn-bg);border-color:var(--warn-line)">
-        <div style="width:44px;height:44px;border-radius:14px;background:var(--bad-soft);display:grid;place-items:center;font-size:20px"></div>
+        <div style="width:44px;height:44px;border-radius:14px;background:var(--bad-soft);display:grid;place-items:center;color:var(--bad)">${ico('target', 22)}</div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:15px">أخطائي</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700">${errorItems(99).length} عنصر محتاج تدريب مركّز</div>
