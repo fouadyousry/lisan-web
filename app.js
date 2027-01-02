@@ -833,7 +833,7 @@ function renderLevels() {
     const nItems = units.reduce((n, u) => n + u.lessons.reduce((m, l) => m + l.items.length, 0), 0);
     return `
       <div class="level-card ${unlocked ? '' : 'locked'}" data-level="${lv.code}">
-        <div class="level-badge ${unlocked ? '' : 'lock'}">${unlocked ? lv.code : ''}</div>
+        <div class="level-badge ${unlocked ? '' : 'lock'}">${unlocked ? lv.code : ico('lock', 18)}</div>
         <div class="level-meta">
           <div class="t">${lv.title}</div>
           <div class="s">${avail ? lv.sub : 'هيتفتح في تحديث جاي'}</div>
@@ -907,7 +907,7 @@ function renderUnits() {
           const isDone = done(l.id);
           const lUnlocked = unlocked && (j === 0 || done(u.lessons[j - 1].id));
           return `<div class="lesson-row ${lUnlocked ? '' : 'locked'}" data-unit="${u.id}" data-lesson="${l.id}">
-            <div class="lesson-num ${isDone ? 'done' : (lUnlocked ? '' : 'lock')}">${isDone ? '' : (lUnlocked ? j + 1 : '')}</div>
+            <div class="lesson-num ${isDone ? 'done' : (lUnlocked ? '' : 'lock')}">${isDone ? ico('check', 16) : (lUnlocked ? j + 1 : ico('lock', 16))}</div>
             <div>
               <div class="lt">${esc(l.title_ar)}</div>
               <div class="lm">${l.items.length} كلمة${isDone ? ' · ' + scoreOf(l.id) + '%' : ''}</div>
@@ -916,7 +916,7 @@ function renderUnits() {
           </div>`;
         }).join('')}
         <div class="lesson-row test ${allDone ? '' : 'locked'}" data-test="${u.id}">
-          <div class="lesson-num ${tDone ? 'done' : (allDone ? '' : 'lock')}" style="background:${tDone ? 'var(--ok)' : (allDone ? 'var(--teal-soft)' : 'var(--track)')};color:${tDone ? '#fff' : 'var(--teal)'}">${tDone ? '' : (allDone ? '' : '')}</div>
+          <div class="lesson-num ${tDone ? 'done' : (allDone ? '' : 'lock')}" style="background:${tDone ? 'var(--ok)' : (allDone ? 'var(--teal-soft)' : 'var(--track)')};color:${tDone ? '#fff' : 'var(--teal)'}">${tDone ? ico('check', 16) : (allDone ? ico('note', 16) : ico('lock', 16))}</div>
           <div>
             <div class="lt">امتحان الوحدة</div>
             <div class="lm">${allDone ? (tDone ? 'عدّيت · ' + scoreOf(testId(u.id)) + '%' : '10 أسئلة · لازم 70%') : 'خلّص دروس الوحدة الأول'}</div>
@@ -1993,7 +1993,7 @@ function renderWelcome() {
     const nameAr = (cd && cd.course && cd.course.name_ar) || 'إنجليزي';
     const rows = lvls.map((lv, i) => `
       <div class="level-card ${i === 0 ? 'sel' : 'locked'}" data-lv="${lv.code}">
-        <div class="level-badge ${i === 0 ? '' : 'lock'}">${i === 0 ? lv.code : ''}</div>
+        <div class="level-badge ${i === 0 ? '' : 'lock'}">${i === 0 ? lv.code : ico('lock', 18)}</div>
         <div class="level-meta"><div class="t">${lv.title_ar || lv.title}</div><div class="s">${lv.sub || ''}</div></div>
         <div class="chev">${i === 0 ? '' : ''}</div>
       </div>`).join('');
